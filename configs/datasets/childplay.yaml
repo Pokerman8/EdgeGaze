@@ -1,0 +1,13 @@
+type: ChildPlayGazeDataset
+data_dir: data/ChildPlay-gaze
+split: test
+scored_gaze_classes:
+- inside_visible
+- outside_frame
+include_unscored_heads_as_aux: true
+gaze_heatmap_size: 64
+gaze_heatmap_default_value: 1.0
+image_size: 640
+num_queries: 20
+outside_heatmap_empty: true
+is_train: false

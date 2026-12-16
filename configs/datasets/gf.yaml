@@ -1,0 +1,17 @@
+data_dir: data/gazefollow_extended
+gaze_heatmap_default_value: 1.0
+gaze_heatmap_size: 64
+image_size: 640
+is_train: false
+min_aux_faces_score: 0.9
+num_queries: 20
+outside_heatmap_empty: true
+prior_head_score_threshold: 0.7
+prior_object_score_threshold: 0.3
+prior_objects_dir: null
+prior_saliency_dir: null
+prior_use_heads: false
+type: GazeFollowDataset
+use_aux_faces_as_gaze_ignore: false
+use_aux_heads_dataset: false
+use_gaze_inside_only: false

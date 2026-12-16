@@ -1,0 +1,145 @@
+model: EdgeGaze
+criterion: EdgeGazeECDetCriterion
+postprocessor: GazePostProcessor
+num_classes: 1
+use_focal_loss: true
+eval_spatial_size:
+- 640
+- 640
+EdgeGaze:
+  backbone: ViTAdapter
+  decoder: EdgeGazeTransformer
+  encoder: HybridEncoder
+ViTAdapter:
+  embed_dim: 128
+  interaction_indexes:
+  - 10
+  - 11
+  name: ecvitt
+  num_heads: 2
+  skip_load_backbone: true
+  weights_path: null
+HybridEncoder:
+  act: silu
+  csp_type: csp2
+  depth_mult: 0.34
+  dim_feedforward: 512
+  dropout: 0.0
+  expansion: 0.34
+  feat_strides:
+  - 8
+  - 16
+  - 32
+  fuse_op: sum
+  hidden_dim: 128
+  in_channels:
+  - 128
+  - 128
+  - 128
+  nhead: 8
+  num_encoder_layers: 1
+  use_encoder_idx:
+  - 2
+EdgeGazeTransformer:
+  activation: silu
+  box_noise_scale: 1.0
+  cross_attn_method: default
+  dim_feedforward: 512
+  eval_idx: -1
+  feat_channels:
+  - 128
+  - 128
+  - 128
+  feat_strides:
+  - 8
+  - 16
+  - 32
+  gaze_cross_attn_type: none
+  gaze_deformable_reference_box:
+  - 0.5
+  - 0.5
+  - 1.0
+  - 1.0
+  gaze_dim_feedforward: 1024
+  gaze_dropout: 0.0
+  gaze_heatmap_residual_gate_init: 0.1
+  gaze_heatmap_size: 64
+  gaze_point_denoising_embed_scale: 1.0
+  gaze_point_denoising_include_outside: true
+  gaze_point_noise_scale: 0.3
+  hidden_dim: 128
+  label_noise_ratio: 0.5
+  layer_scale: 1
+  num_denoising: 10
+  num_layers: 3
+  num_levels: 3
+  num_points:
+  - 3
+  - 6
+  - 3
+  num_queries: 20
+  query_select_method: default
+  reg_max: 32
+  reg_scale: 4
+  saf_detach_fuse: false
+  saf_fuse: true
+  saf_num_channels: 3
+  use_gaze_heatmap_residual_gating: false
+  use_gaze_heatmap_residual_refinement: false
+  use_gaze_interaction: true
+  use_gaze_point_denoising: true
+  use_query_heatmap_head: true
+  use_saf: true
+  use_unified_gaze_field: true
+GazePostProcessor:
+  gaze_heatmap_size: 64
+EdgeGazeECDetCriterion:
+  alpha: 0.75
+  detection_loss_switch_epoch: null
+  detection_loss_weight: 1.0
+  gamma: 1.5
+  gaze_heatmap_size: 64
+  loss_gaze_coord_target: mean
+  loss_gaze_coord_type: l1
+  loss_gaze_coord_weight: 0
+  loss_gaze_dn_coord_weight: 0
+  loss_gaze_dn_heatmap_weight: 1
+  loss_gaze_dn_watch_outside_weight: 0
+  loss_gaze_heatmap_temperature: 1.0
+  loss_gaze_heatmap_type: softmax_kl
+  loss_gaze_heatmap_weight: 1
+  loss_gaze_watch_outside_weight: 1
+  loss_saf_heads_weight: 1.0
+  loss_saf_objects_weight: 1.0
+  loss_saf_saliency_weight: 1.0
+  losses:
+  - mal
+  - boxes
+  - local
+  matcher:
+    alpha: 0.25
+    gamma: 2.0
+    gaze_heatmap_cost_include_outside: true
+    gaze_heatmap_cost_type: l2
+    stage2_weight_dict: null
+    switch_epoch: null
+    type: HungarianMatcher
+    weight_dict:
+      cost_bbox: 5
+      cost_class: 2
+      cost_gaze_heatmap: 0
+      cost_gaze_point: 30
+      cost_gaze_watch_outside: 5
+      cost_giou: 2
+  reg_max: 32
+  saf_dice_weight: 1.0
+  stage2_detection_loss_weight: null
+  use_unified_gaze_field: true
+  weight_dict:
+    loss_bbox: 5
+    loss_ddf: 1.5
+    loss_fgl: 0.15
+    loss_giou: 2
+    loss_mal: 1
+tuning_expected_sha256: c3f073bcba848edb1ce52e26b357006d713e5139f8f46440aac89e84098f8695
+tuning: weights/pretrained/ecdet/ecdet_n.pth

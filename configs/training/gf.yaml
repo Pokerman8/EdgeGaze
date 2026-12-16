@@ -1,0 +1,139 @@
+task: gaze
+tuning_policy: ecdet_to_edgegaze
+limit_train_batches: 1.0
+evaluator:
+  type: HoldoutHeadOnlyValidation
+  gaze_heatmap_size: 64
+  iou_threshold: 0.5
+  gaze_distance_threshold: 0.15
+  num_queries: 20
+  score_floor: 0.001
+epochs: 10
+seed: 0
+print_freq: 100
+optimizer:
+  type: AdamW
+  params:
+  - name: backbone
+    params: ^(?=.*.backbone)(?!.*(?:norm|bn|bias)).*$
+    lr: 2.5e-05
+  - name: backbone
+    params: ^(?=.*.backbone)(?=.*(?:norm|bn|bias)).*$
+    lr: 2.5e-05
+    weight_decay: 0.0
+  - name: bbox_heads
+    params: ^(?!.*\.backbone)(?=.*(?:enc_bbox_head|pre_bbox_head|dec_bbox_head|query_pos_head))(?!.*(?:norm|bn|bias)).*$
+    lr: 0.0005
+  - name: bbox_heads
+    params: ^(?!.*\.backbone)(?=.*(?:enc_bbox_head|pre_bbox_head|dec_bbox_head|query_pos_head))(?=.*(?:norm|bn|bias)).*$
+    lr: 0.0005
+    weight_decay: 0.0
+  - name: score_heads
+    params: ^(?!.*\.backbone)(?=.*(?:enc_score_head|dec_score_head))(?!.*(?:norm|bn|bias)).*$
+    lr: 0.0005
+  - name: score_heads
+    params: ^(?!.*\.backbone)(?=.*(?:enc_score_head|dec_score_head))(?=.*(?:norm|bn|bias)).*$
+    lr: 0.0005
+    weight_decay: 0.0
+  - name: gaze_modules
+    params: ^(?!.*\.backbone)(?=.*(?:gaze_memory_proj|gaze_blocks|gaze_watch_outside_embed|gaze_heatmap_embed|gaze_face_class_embed|gaze_saf))(?!.*(?:norm|bn|bias)).*$
+    lr: 0.0005
+  - name: gaze_modules
+    params: ^(?!.*\.backbone)(?=.*(?:gaze_memory_proj|gaze_blocks|gaze_watch_outside_embed|gaze_heatmap_embed|gaze_face_class_embed|gaze_saf))(?=.*(?:norm|bn|bias)).*$
+    lr: 0.0005
+    weight_decay: 0.0
+  - name: shared_body
+    params: ^(?!.*\.backbone)(?!.*(?:enc_bbox_head|pre_bbox_head|dec_bbox_head|query_pos_head|enc_score_head|dec_score_head|gaze_memory_proj|gaze_blocks|gaze_watch_outside_embed|gaze_heatmap_embed|gaze_face_class_embed|gaze_saf))(?=.*(?:norm|bn|bias)).*$
+    lr: 5.0e-05
+    weight_decay: 0.0
+  - name: shared_body
+    params: ^(?!.*\.backbone)(?!.*(?:enc_bbox_head|pre_bbox_head|dec_bbox_head|query_pos_head|enc_score_head|dec_score_head|gaze_memory_proj|gaze_blocks|gaze_watch_outside_embed|gaze_heatmap_embed|gaze_face_class_embed|gaze_saf))(?!.*(?:norm|bn|bias)).*$
+    lr: 5.0e-05
+  lr: 0.0005
+  betas:
+  - 0.9
+  - 0.999
+  weight_decay: 0.0001
+lr_scheduler:
+  type: SelectiveFreezeMultiStepLR
+  milestones:
+  - 10
+  gamma: 1.0
+  decay_group_names:
+  - score_heads
+  freeze_group_names: []
+sync_bn: true
+find_unused_parameters: true
+use_amp: false
+use_ema: true
+ema:
+  type: ModelEMA
+  decay: 0.9999
+  warmups: 1000
+  start: 0
+clip_max_norm: 0.1
+train_dataloader:
+  type: DataLoader
+  dataset:
+    type: HoldoutGazeFollowDataset
+    data_dir: data/gazefollow_extended
+    is_train: true
+    num_queries: 20
+    gaze_heatmap_size: 64
+    gaze_heatmap_default_value: 1.0
+    use_aux_heads_dataset: true
+    use_gaze_inside_only: false
+    min_aux_faces_score: 0.9
+    image_size: 640
+    outside_heatmap_empty: true
+    photometric_distort_p: 0.0
+    prior_saliency_dir: priors/saliency_deepgaze2e
+    prior_objects_dir: priors/objects_codetr_vitl_coco
+    prior_use_heads: true
+    prior_object_score_threshold: 0.3
+    prior_head_score_threshold: 0.7
+    subset: train
+    split_manifest: splits/gf_split.json
+  shuffle: true
+  total_batch_size: 128
+  num_workers: 4
+  drop_last: true
+  collate_fn:
+    type: BatchImageCollateFunction
+    mixup_prob: 0.0
+    mixup_epoch: 0
+val_dataloader:
+  type: DataLoader
+  dataset:
+    type: HoldoutGazeFollowDataset
+    data_dir: data/gazefollow_extended
+    is_train: true
+    num_queries: 20
+    gaze_heatmap_size: 64
+    gaze_heatmap_default_value: 1.0
+    use_aux_heads_dataset: false
+    use_gaze_inside_only: false
+    min_aux_faces_score: 0.9
+    image_size: 640
+    outside_heatmap_empty: true
+    prior_saliency_dir: null
+    prior_objects_dir: null
+    prior_use_heads: false
+    prior_object_score_threshold: 0.3
+    prior_head_score_threshold: 0.7
+    use_aux_faces_as_gaze_ignore: false
+    subset: holdout
+    split_manifest: splits/gf_split.json
+    photometric_distort_p: 0.0
+    bbox_overflow_coeff: 0.0
+  shuffle: false
+  total_batch_size: 64
+  num_workers: 2
+  drop_last: false
+  collate_fn:
+    type: BatchImageCollateFunction
+    mixup_prob: 0.0
+    mixup_epoch: 0
+checkpoint_freq: 0
+best_metric: selection_score
+best_metric_mode: max

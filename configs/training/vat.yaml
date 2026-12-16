@@ -1,0 +1,139 @@
+task: gaze
+tuning_policy: null
+limit_train_batches: 0.2
+evaluator:
+  type: HoldoutHeadOnlyValidation
+  gaze_heatmap_size: 64
+  iou_threshold: 0.5
+  gaze_distance_threshold: 0.15
+  num_queries: 20
+  score_floor: 0.001
+epochs: 10
+seed: 0
+print_freq: 100
+optimizer:
+  betas:
+  - 0.9
+  - 0.999
+  lr: 0.0001
+  params:
+  - lr: 1.0e-05
+    name: backbone
+    params: ^(?=.*.backbone)(?!.*(?:norm|bn|bias)).*$
+  - lr: 1.0e-05
+    name: backbone
+    params: ^(?=.*.backbone)(?=.*(?:norm|bn|bias)).*$
+    weight_decay: 0.0
+  - lr: 0.0001
+    name: bbox_heads
+    params: ^(?!.*\.backbone)(?=.*(?:enc_bbox_head|pre_bbox_head|dec_bbox_head|query_pos_head))(?!.*(?:norm|bn|bias)).*$
+  - lr: 0.0001
+    name: bbox_heads
+    params: ^(?!.*\.backbone)(?=.*(?:enc_bbox_head|pre_bbox_head|dec_bbox_head|query_pos_head))(?=.*(?:norm|bn|bias)).*$
+    weight_decay: 0.0
+  - lr: 0.0001
+    name: score_heads
+    params: ^(?!.*\.backbone)(?=.*(?:enc_score_head|dec_score_head))(?!.*(?:norm|bn|bias)).*$
+  - lr: 0.0001
+    name: score_heads
+    params: ^(?!.*\.backbone)(?=.*(?:enc_score_head|dec_score_head))(?=.*(?:norm|bn|bias)).*$
+    weight_decay: 0.0
+  - lr: 0.0001
+    name: gaze_modules
+    params: ^(?!.*\.backbone)(?=.*(?:gaze_memory_proj|gaze_blocks|gaze_watch_outside_embed|gaze_heatmap_embed|gaze_face_class_embed|gaze_saf))(?!.*(?:norm|bn|bias)).*$
+  - lr: 0.0001
+    name: gaze_modules
+    params: ^(?!.*\.backbone)(?=.*(?:gaze_memory_proj|gaze_blocks|gaze_watch_outside_embed|gaze_heatmap_embed|gaze_face_class_embed|gaze_saf))(?=.*(?:norm|bn|bias)).*$
+    weight_decay: 0.0
+  - lr: 2.0e-05
+    name: shared_body
+    params: ^(?!.*\.backbone)(?!.*(?:enc_bbox_head|pre_bbox_head|dec_bbox_head|query_pos_head|enc_score_head|dec_score_head|gaze_memory_proj|gaze_blocks|gaze_watch_outside_embed|gaze_heatmap_embed|gaze_face_class_embed|gaze_saf))(?=.*(?:norm|bn|bias)).*$
+    weight_decay: 0.0
+  - lr: 2.0e-05
+    name: shared_body
+    params: ^(?!.*\.backbone)(?!.*(?:enc_bbox_head|pre_bbox_head|dec_bbox_head|query_pos_head|enc_score_head|dec_score_head|gaze_memory_proj|gaze_blocks|gaze_watch_outside_embed|gaze_heatmap_embed|gaze_face_class_embed|gaze_saf))(?!.*(?:norm|bn|bias)).*$
+  type: AdamW
+  weight_decay: 0.0001
+lr_scheduler:
+  T_max: 10
+  eta_min: 1.0e-06
+  type: CosineAnnealingLR
+sync_bn: true
+find_unused_parameters: true
+use_amp: false
+use_ema: true
+ema:
+  decay: 0.998
+  start: 0
+  type: ModelEMA
+  warmups: 50
+clip_max_norm: 0.1
+train_dataloader:
+  collate_fn:
+    mixup_epoch: 0
+    mixup_prob: 0.0
+    type: BatchImageCollateFunction
+  dataset:
+    bbox_jitter_max: 0.0
+    bbox_jitter_prob: 0.0
+    bbox_overflow_coeff: 0.0
+    data_dir: data/videoattentiontarget
+    gaze_heatmap_default_value: 1.0
+    gaze_heatmap_size: 64
+    image_size: 640
+    is_train: true
+    min_aux_faces_score: 0.9
+    num_queries: 20
+    outside_heatmap_empty: true
+    photometric_distort_p: 0.0
+    prior_head_score_threshold: 0.7
+    prior_object_score_threshold: 0.3
+    prior_objects_dir: priors/objects_codetr_vitl_coco
+    prior_saliency_dir: priors/saliency_deepgaze2e
+    prior_use_heads: true
+    type: HoldoutVideoAttentionTargetDataset
+    use_aux_heads_dataset: true
+    use_gaze_inside_only: false
+    subset: train
+    split_manifest: splits/vat_split.json
+  drop_last: true
+  num_workers: 4
+  shuffle: true
+  total_batch_size: 128
+  type: DataLoader
+val_dataloader:
+  collate_fn:
+    mixup_epoch: 0
+    mixup_prob: 0.0
+    type: BatchImageCollateFunction
+  dataset:
+    bbox_jitter_max: 0.0
+    bbox_jitter_prob: 0.0
+    bbox_overflow_coeff: 0.0
+    data_dir: data/videoattentiontarget
+    gaze_heatmap_default_value: 1.0
+    gaze_heatmap_size: 64
+    image_size: 640
+    is_train: true
+    min_aux_faces_score: 0.9
+    num_queries: 20
+    outside_heatmap_empty: true
+    prior_head_score_threshold: 0.7
+    prior_object_score_threshold: 0.3
+    prior_objects_dir: null
+    prior_saliency_dir: null
+    prior_use_heads: false
+    type: HoldoutVideoAttentionTargetDataset
+    use_aux_heads_dataset: false
+    use_gaze_inside_only: false
+    subset: holdout
+    split_manifest: splits/vat_split.json
+    photometric_distort_p: 0.0
+  drop_last: false
+  num_workers: 2
+  shuffle: false
+  total_batch_size: 64
+  type: DataLoader
+checkpoint_freq: 0
+best_metric: selection_score
+best_metric_mode: max

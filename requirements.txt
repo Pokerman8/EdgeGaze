@@ -1,0 +1,14 @@
+torch>=2.5
+torchvision>=0.20
+numpy>=1.26
+scipy
+pandas
+Pillow
+opencv-python-headless
+matplotlib
+pycocotools
+PyYAML
+packaging
+tabulate
+setuptools<81
+torchmetrics==0.10.3
