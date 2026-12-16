@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#101412"/><g fill="none" stroke="#c1f67d" stroke-width="3.5"><path d="M8 32s9-15 24-15 24 15 24 15-9 15-24 15S8 32 8 32Z"/><circle cx="32" cy="32" r="8"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>EdgeGaze</title>
+  <defs>
+    <linearGradient id="iris" x1="26" y1="31" x2="85" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c7ff57"/>
+      <stop offset="1" stop-color="#18edc5"/>
+    </linearGradient>
+    <linearGradient id="base" x2="60%" y2="100%">
+      <stop stop-color="#163335"/>
+      <stop offset="1" stop-color="#081417"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="29" fill="url(#base)"/>
+  <path fill="url(#iris)" d="M10 75C27 39 53 21 82 31L63.79 40.89A22.5 22.5 0 1 0 78.48 61.12L110 47C90 93 48 102 10 75Z"/>
+  <path fill="#f3fff9" d="M53.21 50.59A11.75 11.75 0 1 0 65.99 68.18L81.08 43.78Z"/>
+  <circle cx="95.64" cy="33.2" r="10" fill="#c7ff57"/>
+</svg>
