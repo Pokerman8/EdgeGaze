@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#101412">
+  <meta name="description" content="EdgeGaze: efficient end-to-end multi-person gaze target detection. One image, one forward pass, a unified view of human attention.">
+  <meta property="og:title" content="EdgeGaze: Efficient End-to-End Multi-Person Gaze Target Detection">
+  <meta property="og:description" content="Efficient End-to-End Multi-Person Gaze Target Detection. Explore the method, predictions, and results.">
+  <meta property="og:type" content="website">
+  <title>EdgeGaze: Efficient End-to-End Multi-Person Gaze Target Detection</title>
+  <meta name="author" content="Jiping Jin, Xuanlong Yu, Longfei Liu, Wenqi Liang, Da Li, Chen-Bin Feng, Yanxin Zhang, Xi SHEN">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=abstract-1">
+  <link rel="stylesheet" href="pipeline.css?v=showcase-2">
+  <script src="pipeline.js?v=showcase-2" defer></script>
+  <script src="app.js?v=abstract-1" defer></script>
+  <script src="gallery.js?v=1" defer></script>
+  <script src="gaze-field.js?v=5" defer></script>
+  <script src="video-demo.js?v=showcase-2" defer></script>
+</head>
+<body>
+  <canvas class="page-gaze" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="#" aria-label="EdgeGaze home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16S7 7 16 7s14 9 14 9-5 9-14 9S2 16 2 16Z"/><circle cx="16" cy="16" r="5"/><path d="M24 3v6M21 6h6"/></svg>EdgeGaze<span class="brand-dot">.</span></a>
+      <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Navigation menu"></button>
+      <nav id="main-nav" aria-label="Main navigation"><a href="#video-demo">Demo</a><a href="#method">Pipeline</a><a href="#in-the-wild">Gallery</a><a href="#results">Results</a><a href="#abstract">Abstract</a><a href="#resources">Citation</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero shell split-hero" aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div class="gaze-field" aria-hidden="true">
+          <canvas></canvas>
+          <canvas></canvas>
+        </div>
+        <header class="hero-copy">
+          <h1 id="hero-title"><span class="paper-name">EdgeGaze<span class="sr-only">:</span></span><span class="paper-subtitle">Efficient <span class="title-phrase">End-to-End</span><br><span class="title-phrase">Multi-Person</span> Gaze <span class="title-phrase">Target Detection</span></span></h1>
+        </header>
+        <div class="hero-details">
+        <div class="paper-author-block" aria-label="Authors and affiliations">
+          <p class="authors">
+            <span><a href="https://jipingjin.com/" target="_blank" rel="noopener noreferrer">Jiping Jin</a><sup>1,2</sup></span>
+            <span><a href="https://xuanlong-yu.github.io/" target="_blank" rel="noopener noreferrer">Xuanlong Yu</a><sup>1</sup></span>
+            <span><a href="https://capsule2077.github.io/" target="_blank" rel="noopener noreferrer">Longfei Liu</a><sup>1</sup></span>
+            <span><a href="https://profiles.auckland.ac.nz/wenqi-liang" target="_blank" rel="noopener noreferrer">Wenqi Liang</a><sup>2</sup></span>
+            <span><a href="https://dali936.github.io/" target="_blank" rel="noopener noreferrer">Da Li</a><sup>3</sup></span>
+            <span><a href="https://fcbfcb1998.github.io/" target="_blank" rel="noopener noreferrer">Chen-Bin Feng</a><sup>4</sup></span>
+            <span><a href="https://profiles.auckland.ac.nz/yanxin-zhang" target="_blank" rel="noopener noreferrer">Yanxin Zhang</a><sup>2,✉</sup></span>
+            <span><a href="https://xishen0220.github.io/" target="_blank" rel="noopener noreferrer">Xi SHEN</a><sup>1,✉</sup></span>
+          </p>
+          <div class="affiliations">
+            <a href="https://www.intellindust.com/" target="_blank" rel="noopener noreferrer"><sup>1</sup> Intellindust AI Lab</a>
+            <a href="https://www.auckland.ac.nz/" target="_blank" rel="noopener noreferrer"><sup>2</sup> University of Auckland</a>
+            <a href="https://www.szu.edu.cn/" target="_blank" rel="noopener noreferrer"><sup>3</sup> Shenzhen University</a>
+            <a href="https://www.um.edu.mo/" target="_blank" rel="noopener noreferrer"><sup>4</sup> University of Macau</a>
+          </div>
+        </div>
+        <div class="paper-links" aria-label="Paper and code resources">
+          <a class="paper-link" data-publication-link="code" aria-label="EdgeGaze GitHub code repository" href="https://github.com/Pokerman8/EdgeGaze" target="_blank" rel="noopener noreferrer"><img class="resource-logo" src="assets/logo-github.svg" width="20" height="20" alt="" aria-hidden="true"><span>Code</span></a>
+          <a class="paper-link pdf-link" href="assets/edgegaze-manuscript.pdf" target="_blank" rel="noopener" title="Open manuscript PDF"><img class="resource-logo" src="assets/logo-arxiv.svg" width="20" height="20" alt=""><span>arXiv</span></a>
+        </div>
+        </div>
+        <div class="viewer-wrap hero-demo hero-interactive" aria-label="Explore EdgeGaze predictions">
+          <div class="hero-demo-tabs" role="tablist" aria-label="Explore predictions">
+            <button type="button" id="demo-video-tab" role="tab" aria-selected="true" aria-controls="video-demo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12v12H3zM15 10l6-4v12l-6-4"/></svg>Video</button>
+            <button type="button" id="demo-comparison-tab" role="tab" aria-selected="false" aria-controls="method-comparison" tabindex="-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M8 5H3v14h5m8 0h5V5h-5"/></svg>Compare</button>
+          </div>
+          <div class="hero-demo-panels">
+    <section class="video-demo-section hero-demo-panel" id="video-demo" role="tabpanel" aria-labelledby="demo-video-tab" data-manifest="assets/video-demo/manifest.json">
+      <h2 class="sr-only" id="video-demo-title">Interactive multi-person gaze video</h2>
+      <div class="video-clip-picker" id="video-clip-picker" role="group" aria-label="Choose a video scene"></div>
+      <div class="video-demo-card" id="video-demo-card" aria-busy="true">
+        <div class="video-demo-toolbar">
+          <span class="sr-only" id="video-clip-title"></span>
+          <a id="video-overlay-download" aria-label="Save annotated video" title="Save video" download hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>
+          <button type="button" id="video-fullscreen" aria-label="Enter video demo fullscreen" title="Fullscreen" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+        </div>
+        <div class="video-demo-body">
+        <div class="video-demo-selection">
+          <div class="video-person-picker" id="video-person-picker" role="group" aria-label="Follow a person"></div>
+        <p class="video-person-status sr-only" id="video-person-status" role="status" aria-live="polite">Choose a scene to explore.</p>
+          <div class="video-display-picker segmented" role="group" aria-label="Video overlay display"><button type="button" data-video-mode="all" aria-pressed="false" disabled aria-label="All people">All</button><button type="button" data-video-mode="original" aria-pressed="false" disabled>Original</button></div>
+        </div>
+        <div class="video-demo-stage" id="video-demo-stage">
+          <video id="gaze-video" controls playsinline loop preload="metadata" muted controlslist="nofullscreen noremoteplayback" disablepictureinpicture aria-label="Multi-person gaze video" aria-describedby="video-demo-instructions video-person-status"></video>
+          <canvas id="gaze-video-overlay" aria-hidden="true"></canvas>
+          <button type="button" class="video-start-playback" id="video-start-playback" aria-label="Play demo" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3v18l15-9Z"/></svg></button>
+          <div class="video-load-message" id="video-load-message" role="status"><p id="video-load-text">Loading video scenes…</p><button type="button" id="video-demo-retry" hidden>Try again</button></div>
+        </div>
+        </div>
+      </div>
+      <p class="sr-only" id="video-demo-instructions">Select a portrait or head box to follow one person.</p>
+      <p class="video-scene-description sr-only" id="video-scene-description"></p>
+      <noscript><p class="noscript-note">Enable JavaScript to select a person and explore the video predictions.</p></noscript>
+    </section>
+          <section class="hero-demo-panel" id="method-comparison" role="tabpanel" aria-labelledby="demo-comparison-tab" hidden>
+            <div class="viewer-controls" role="group" aria-label="Compare predictions with EdgeGaze">
+              <button type="button" data-prediction="edgegaze" aria-pressed="false">EdgeGaze</button>
+              <button type="button" class="is-active" data-prediction="gazehta" aria-pressed="true">GazeHTA</button>
+              <button type="button" data-prediction="gazelle" aria-pressed="false">Gaze-LLE</button>
+            </div>
+            <div class="prediction-stage">
+              <img id="prediction-image" src="assets/prediction-gazehta.png" width="824" height="464" alt="GazeHTA predictions" loading="lazy">
+              <img class="compare-ours" src="assets/prediction-edgegaze.png" width="824" height="464" alt="EdgeGaze predictions" loading="lazy">
+              <span class="compare-label">EdgeGaze</span>
+              <span id="compare-baseline" class="compare-label">GazeHTA</span>
+              <span class="compare-handle" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4m8-8 4 4-4 4"/></svg></span>
+              <input id="compare-split" type="range" min="0" max="100" value="55" aria-label="EdgeGaze share of the comparison">
+            </div>
+          </section>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="method-section" id="method" aria-labelledby="method-title"><div class="shell section">
+      <div class="pipeline-slot">
+        <figure class="pipeline-player" aria-labelledby="method-title">
+          <div class="pipeline-top">
+            <h2 id="method-title">Pipeline</h2>
+            <div class="pipeline-controls" hidden>
+              <button type="button" id="pipeline-play">Play</button>
+              <button type="button" id="pipeline-full">Overview</button>
+              <button type="button" id="pipeline-expand" aria-label="Expand diagram" title="Expand diagram">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="pipeline-window" tabindex="0" role="region" aria-label="EdgeGaze architecture diagram">
+            <svg class="pipeline-map" viewBox="0 0 1560 550" role="img" aria-labelledby="pipeline-map-title pipeline-map-desc">
+              <title id="pipeline-map-title">EdgeGaze architecture</title>
+              <desc id="pipeline-map-desc">The backbone and hybrid encoder extract three feature scales. Four decoder layers refine 20 queries. Each person has a head box, a confidence score and a distribution over image locations and one outside outcome. The lower band shows scene and gaze supervision used during training.</desc>
+              <defs>
+                <marker id="pipe-green" markerWidth="5" markerHeight="5" refX="4.7" refY="2.5" orient="auto-start-reverse"><path fill="#a8f476" d="M0 0L5 2.5 0 5Z"/></marker>
+                <marker id="pipe-purple" markerWidth="5" markerHeight="5" refX="4.7" refY="2.5" orient="auto-start-reverse"><path fill="#ed99ff" d="M0 0L5 2.5 0 5Z"/></marker>
+                <marker id="pipe-dark" markerWidth="5" markerHeight="5" refX="4.7" refY="2.5" orient="auto-start-reverse"><path fill="#b7cbcf" d="M0 0L5 2.5 0 5Z"/></marker>
+                <pattern id="pipe-grid" width="28" height="24" patternUnits="userSpaceOnUse">
+                  <path fill="#b7dfcc" d="M0 0h28v24H0z"/>
+                  <path fill="#65c3a8" d="M0 0h14v12H0zM14 12h14v12H14z"/>
+                  <path fill="none" stroke="white" d="M0 0H28V24H0ZM0 12H28M14 0V24"/>
+                </pattern>
+                <g id="pipe-tokens">
+                  <rect x="0" width="29" height="29" rx="5"/><rect x="39" width="29" height="29" rx="5"/><rect x="78" width="29" height="29" rx="5"/>
+                </g>
+                <clipPath id="pipe-input-clip"><rect x="12" y="65" width="192" height="108" rx="7"/></clipPath>
+                <clipPath id="pipe-output-clip"><rect x="1280" y="322" width="268" height="151" rx="7"/></clipPath>
+                <clipPath id="pipe-predictions"><rect x="1280" y="322" width="268" height="151"/></clipPath>
+              </defs>
+
+              <g data-at="0">
+                <image href="assets/method/scene.jpg" x="12" y="65" width="192" height="108" clip-path="url(#pipe-input-clip)"/>
+                <text x="108" y="197">3 × 640 × 640</text>
+                <text class="pipe-name" x="108" y="226">Input</text>
+              </g>
+              <path class="pipe-link" data-at=".36" d="M204 120H223"/>
+              <g class="pipe-green" data-at=".63">
+                <rect class="pipe-panel" x="224" y="36" width="294" height="166" rx="10"/>
+                <rect class="pipe-tile" x="236" y="67" width="42" height="118" rx="6"/>
+                <text class="pipe-name" transform="translate(257 126) rotate(-90)" dominant-baseline="central">Backbone</text>
+                <text class="pipe-name" x="412" y="58">Hybrid encoder</text>
+                <rect class="pipe-tile" x="318" y="67" width="188" height="123" rx="6"/>
+                <path d="M318 108H506M318 149H506" stroke="#98bf91"/>
+              </g>
+              <path class="pipe-link" data-at="1.02" d="M278 86H316"/>
+              <path class="pipe-link" data-at="1.16" d="M278 126H316"/>
+              <path class="pipe-link" data-at="1.30" d="M278 168H316"/>
+              <g data-at="1.28"><path class="pipe-plane" d="M351 93l14 -14 39 2 -14 14Z"/><text x="460" y="93">20 × 20</text></g>
+              <g data-at="1.49"><path class="pipe-plane" d="M340 135l17 -18 50 2 -16 19Z"/><text x="460" y="134">40 × 40</text></g>
+              <g data-at="1.70"><path class="pipe-plane" d="M327 177l22 -21 66 3 -21 23Z"/><text x="460" y="175">80 × 80</text></g>
+              <path class="pipe-link" data-at="2.08" d="M518 119H535"/>
+              <g class="pipe-green" data-at="2.3">
+                <rect class="pipe-panel" x="536" y="9" width="90" height="229" rx="10"/>
+                <text x="581" y="35" textLength="82" lengthAdjust="spacingAndGlyphs">Multi-scale</text>
+                <text x="581" y="57">memory</text>
+                <g class="pipe-memory">
+                  <rect x="566" y="82" width="30" height="26" rx="5" data-at="2.53"/>
+                  <rect x="566" y="114" width="30" height="26" rx="5" data-at="2.73"/>
+                  <rect x="566" y="146" width="30" height="26" rx="5" data-at="2.93"/>
+                </g>
+                <text x="581" y="201">L = 8,400</text>
+                <text x="581" y="222">C = 256</text>
+              </g>
+
+              <path class="pipe-link" data-at="3.6" data-duration=".45" d="M626 120H639V171H653"/>
+              <g class="pipe-purple" data-at="3.97">
+                <rect class="pipe-panel" x="654" y="143" width="137" height="65" rx="8"/>
+                <text class="pipe-name" x="722" y="164">20 queries</text>
+                <use href="#pipe-tokens" x="669" y="172" class="pipe-query" data-at="4.2"/>
+              </g>
+              <g class="pipe-purple" data-at="4.38">
+                <rect class="pipe-panel pipe-dashed" x="654" y="32" width="137" height="89" rx="8"/>
+                <text class="pipe-name" x="722" y="54">Denoising</text>
+                <text x="722" y="75">Training only</text>
+                <use href="#pipe-tokens" x="669" y="84" class="pipe-query"/>
+              </g>
+              <path class="pipe-link" data-at="4.77" d="M791 75H813"/>
+              <path class="pipe-link" data-at="4.77" d="M791 176H813"/>
+              <g class="pipe-purple" data-at="4.95">
+                <rect class="pipe-panel" x="814" y="10" width="137" height="222" rx="10"/>
+                <text x="882" y="36" class="pipe-name">Decoder ×4</text>
+                <g data-at="5.12"><rect class="pipe-tile" x="829" y="49" width="107" height="35" rx="5"/><text x="882" y="72">Layer 1</text></g>
+                <g data-at="5.36"><rect class="pipe-tile" x="829" y="94" width="107" height="35" rx="5"/><text x="882" y="117">Layer 2</text></g>
+                <g data-at="5.6"><rect class="pipe-tile" x="829" y="139" width="107" height="35" rx="5"/><text x="882" y="162">Layer 3</text></g>
+                <g data-at="5.84"><rect class="pipe-tile" x="829" y="184" width="107" height="35" rx="5"/><text x="882" y="207">Layer 4</text></g>
+              </g>
+              <path class="pipe-link" data-at="6.15" d="M951 120H970"/>
+              <g class="pipe-purple" data-at="6.36">
+                <rect class="pipe-panel" x="971" y="18" width="87" height="203" rx="8"/>
+                <text x="1014" y="42" class="pipe-name">Queries</text>
+                <use class="pipe-query" href="#pipe-tokens" transform="translate(1029 57) rotate(90)"/>
+                <text x="1014" y="198" class="pipe-math">G<tspan dy="5">i</tspan><tspan dy="-14">query</tspan></text>
+              </g>
+              <path class="pipe-link pipe-prediction" data-at="6.73" d="M1058 66H1083"/>
+              <g class="pipe-purple" data-at="6.96">
+                <rect class="pipe-panel" x="1084" y="10" width="180" height="113" rx="9"/>
+                <text class="pipe-name" x="1174" y="33">Detection heads</text>
+                <g data-at="7.1"><rect class="pipe-tile" x="1100" y="43" width="148" height="31" rx="4"/><text x="1174" y="65">Box</text></g>
+                <g data-at="7.25"><rect class="pipe-tile" x="1100" y="82" width="148" height="31" rx="4"/><text x="1174" y="104">Score</text></g>
+              </g>
+              <path class="pipe-link pipe-scene" data-at="8" data-duration=".78" d="M412 190V286H651"/>
+              <text x="554" y="315" class="pipe-math" data-at="8.18">G<tspan dy="-8">scene</tspan></text>
+              <g data-at="8.63">
+                <rect x="667" y="250" width="67" height="48" fill="url(#pipe-grid)" opacity=".52"/>
+                <rect x="660" y="257" width="67" height="48" fill="url(#pipe-grid)" opacity=".72"/>
+                <rect x="653" y="264" width="67" height="48" fill="url(#pipe-grid)"/>
+                <text fill="#0a2c25" x="686" y="294" class="pipe-name">PGSR</text>
+              </g>
+              <path class="pipe-link pipe-scene" data-at="8.87" data-duration=".76" d="M1014 221V240H698V249"/>
+              <text x="847" y="268" class="pipe-math" data-at="9.13">G<tspan dy="5">i</tspan><tspan dy="-14">inter</tspan></text>
+              <rect class="pipe-training" x="12" y="334" width="1252" height="204" rx="11" data-at="9.5"/>
+              <rect class="pipe-priors pipe-dashed" x="24" y="346" width="762" height="180" rx="9" data-at="9.62"/>
+              <g data-at="9.79">
+                <text class="pipe-name" x="154" y="371">Saliency</text>
+                <image href="assets/method/saliency.png" x="36" y="380" width="238" height="134"/>
+              </g>
+              <g data-at="10.08">
+                <text class="pipe-name" x="405" y="371">Object regions</text>
+                <image href="assets/method/objects.png" x="286" y="380" width="238" height="134"/>
+              </g>
+              <g data-at="10.37">
+                <text class="pipe-name" x="655" y="371">Head regions</text>
+                <image href="assets/method/heads.png" x="536" y="380" width="238" height="134"/>
+              </g>
+              <path class="pipe-link pipe-scene" data-at="10.73" d="M786 436H810"/>
+              <g class="pipe-green" data-at="10.9">
+                <rect class="pipe-panel" x="811" y="391" width="43" height="90" rx="6"/>
+                <text class="pipe-math" transform="translate(840 436) rotate(-90)">L<tspan dy="5">sp</tspan></text>
+              </g>
+              <path class="pipe-link pipe-scene pipe-dashed" data-at="11.07" data-duration=".83" d="M833 391V324H686V313"/>
+              <path class="pipe-link pipe-scene" data-at="11.85" data-duration=".85" d="M734 286H1130V250"/>
+              <path class="pipe-link pipe-prediction" data-at="12.52" d="M1058 192H1083"/>
+              <g class="pipe-purple" data-at="12.78">
+                <rect class="pipe-panel" x="1084" y="138" width="180" height="111" rx="9"/>
+                <text class="pipe-name" x="1174" y="161">Gaze heads</text>
+                <g data-at="12.99"><rect class="pipe-tile" x="1100" y="169" width="148" height="33" rx="4"/><text x="1174" y="192">Heatmap <tspan class="pipe-math">Gᵢ</tspan></text></g>
+                <g data-at="13.22"><rect class="pipe-tile" x="1100" y="208" width="148" height="33" rx="4"/><text x="1174" y="231">In/out <tspan class="pipe-math">gᵢ<tspan dy="-7">out</tspan></tspan></text></g>
+              </g>
+              <g data-at="13.48">
+                <rect class="pipe-targets pipe-dashed" x="868" y="346" width="383" height="180" rx="9"/>
+                <text class="pipe-name" x="1060" y="371">Gaze &amp; in/out targets</text>
+                <image href="assets/method/target.png" x="887" y="377" width="213" height="119.8125"/>
+                <text x="995" y="518">In · Gaussian</text>
+                <g class="pipe-purple">
+                  <rect x="1124" y="379" width="114" height="98" rx="8" class="pipe-tile"/>
+                  <path stroke="#c6a4cd" stroke-dasharray="12 6" stroke-width="7" d="M1137 446H1204"/>
+                  <rect fill="#ed99ff" x="1210" y="397" width="13" height="52" rx="2"/>
+                </g>
+                <text x="1181" y="518">Out · one-hot</text>
+              </g>
+              <path class="pipe-link pipe-prediction pipe-dashed" data-at="13.88" d="M1203 346V310"/>
+              <g class="pipe-purple" data-at="14.06">
+                <rect class="pipe-panel" x="1153" y="263" width="100" height="46" rx="7"/>
+                <text class="pipe-math" x="1203" y="291">L<tspan dy="6">gaze</tspan></text>
+              </g>
+              <path class="pipe-link pipe-prediction pipe-dashed" data-at="14.24" d="M1203 263V249"/>
+              <path class="pipe-link pipe-prediction" data-at="14.55" d="M1264 66H1279"/>
+              <path class="pipe-link pipe-prediction" data-at="14.55" d="M1264 192H1279"/>
+              <g data-at="14.76">
+                <rect class="pipe-output" x="1280" y="10" width="268" height="113" rx="9"/>
+                <text class="pipe-name" x="1414" y="34">Head boxes &amp; in/out</text>
+                <rect class="pipe-output" x="1280" y="138" width="268" height="111" rx="9"/>
+                <text class="pipe-name" x="1414" y="161">Gaze heatmaps</text>
+              </g>
+              <g data-at="15">
+                <image href="assets/method/head-1.png" x="1290" y="42" width="74" height="75"/>
+                <image href="assets/method/heatmap-1.png" x="1290" y="169" width="74" height="74"/>
+                <rect class="pipe-box" x="1290" y="169" width="74" height="74" stroke="#2084c3"/>
+              </g>
+              <g data-at="15.31">
+                <svg x="1377" y="42" width="74" height="75" viewBox="0 0 146 159" preserveAspectRatio="xMidYMid slice" overflow="hidden">
+                  <image href="assets/method/head-2.png" width="280" height="200"/>
+                </svg>
+                <image href="assets/method/heatmap-2.png" x="1377" y="169" width="74" height="74"/>
+                <rect class="pipe-box" x="1377" y="169" width="74" height="74" stroke="#e2a306"/>
+              </g>
+              <g data-at="15.62">
+                <svg x="1464" y="42" width="74" height="75" viewBox="0 0 229 238" preserveAspectRatio="xMidYMid slice" overflow="hidden">
+                  <image href="assets/method/head-3.png" width="282" height="629"/>
+                </svg>
+                <image href="assets/method/heatmap-3.png" x="1464" y="169" width="74" height="74"/>
+                <rect class="pipe-box" x="1464" y="169" width="74" height="74" stroke="#16a77b"/>
+              </g>
+              <path data-at="15.91" fill="#b4b4d6" d="M1384 256h60v12h26l-56 15 -56 -15h26Z"/>
+              <g data-at="16.1">
+                <text class="pipe-name" x="1414" y="311">Output</text>
+                <g clip-path="url(#pipe-output-clip)">
+                  <image href="assets/method/scene.jpg" x="1280" y="322" width="268" height="151"/>
+                  <image href="assets/method/prediction.png" x="1280" y="322" width="268" height="151" clip-path="url(#pipe-predictions)"/>
+                  <path class="pipe-scan" d="M1280 322v151" stroke="#c1f67d" stroke-width="2.5" visibility="hidden"/>
+                </g>
+              </g>
+              <g class="pipe-key">
+                <path class="pipe-link pipe-prediction" d="M1290 496H1332"/>
+                <text x="1346" y="502">Detection / gaze</text>
+                <path class="pipe-link pipe-scene" d="M1290 526H1332"/>
+                <text x="1346" y="532">Scene / interaction</text>
+              </g>
+            </svg>
+          </div>
+          <div class="pipeline-steps" role="group" aria-label="Jump to a step" hidden>
+            <button type="button"><span>01</span> Image encoding</button>
+            <button type="button"><span>02</span> Person queries</button>
+            <button type="button"><span>03</span> Scene priors</button>
+            <button type="button"><span>04</span> Gaze prediction</button>
+          </div>
+        </figure>
+      </div>
+      <dialog class="pipeline-dialog" aria-label="Expanded EdgeGaze diagram"></dialog>
+    </div></section>
+
+    <section class="showcase-section section" id="in-the-wild" aria-labelledby="showcase-title">
+      <div class="shell section-heading">
+        <h2 id="showcase-title">Gallery</h2>
+        <div class="gallery-actions">
+          <div class="gallery-picker segmented" role="group" aria-label="Filter predictions">
+            <button type="button" data-gallery="all" aria-pressed="true" class="is-active">All</button>
+            <button type="button" data-gallery="gf" aria-pressed="false">GazeFollow</button>
+            <button type="button" data-gallery="vat" aria-pressed="false">VAT</button>
+            <button type="button" data-gallery="cp" aria-pressed="false">ChildPlay</button>
+            <button type="button" data-gallery="goo" aria-pressed="false">GOO-Real</button>
+            <button type="button" data-gallery="wild" aria-pressed="false">Sports</button>
+          </div>
+          <button type="button" id="gallery-motion" class="icon-button" aria-label="Pause gallery" title="Pause gallery">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+            </svg>
+          </button>
+          <a id="gallery-zoom" class="icon-button" href="assets/cross-datasets.png" data-lightbox="assets/cross-datasets.png" data-caption="Cross-dataset predictions" aria-label="Open complete figure" title="Open paper figure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a>
+        </div>
+      </div>
+      <div class="gallery-wall">
+        <img src="assets/cross-datasets.png" width="2220" height="1636" alt="EdgeGaze predictions across four datasets" loading="lazy">
+      </div>
+      <template id="gallery-cases">
+        <img src="assets/gallery/wild-1.webp" width="960" height="599" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/cp-7.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-89.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-37.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-3.webp" width="800" height="450" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/gf-11.webp" width="640" height="313" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-80.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-70.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-8.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/vat-11.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/vat-82.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-3.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-62.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-12.webp" width="960" height="641" data-set="wild" alt="In the wild">
+        <img src="assets/gallery/goo-59.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/wild-15.webp" width="960" height="639" data-set="wild" alt="In the wild">
+        <img src="assets/gallery/gf-30.webp" width="640" height="422" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/wild-5.webp" width="824" height="464" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/gf-24.webp" width="500" height="399" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-54.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-43.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/goo-4.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/action-2.webp" width="960" height="506" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/gf-88.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-3.webp" width="800" height="534" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-13.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-8.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-83.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-23.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-49.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/wild-9.webp" width="960" height="646" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/gf-34.webp" width="640" height="440" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-45.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-44.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-56.webp" width="363" height="300" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-23.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-54.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-27.webp" width="640" height="425" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-65.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/action-1.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/cp-65.webp" width="960" height="720" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-49.webp" width="640" height="457" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-60.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/goo-29.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-22.webp" width="640" height="360" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-24.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-4.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-67.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-38.webp" width="640" height="408" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-6.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-76.webp" width="640" height="424" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-11.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-18.webp" width="640" height="424" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-8.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/goo-3.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-58.webp" width="479" height="640" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/cp-29.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-33.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-14.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/action-6.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/gf-40.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-68.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-17.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-85.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-73.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-15.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/vat-22.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-47.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/gf-1.webp" width="640" height="424" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-15.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-24.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-2.webp" width="448" height="299" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/gf-5.webp" width="640" height="478" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-28.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-1.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/goo-22.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-6.webp" width="500" height="248" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-9.webp" width="392" height="300" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-31.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-12.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/action-8.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/cp-5.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-14.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-32.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-16.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-23.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/cp-13.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-17.webp" width="640" height="480" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/vat-33.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-19.webp" width="375" height="500" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-34.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-20.webp" width="400" height="267" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-17.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-25.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-38.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-26.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-37.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-28.webp" width="300" height="400" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-20.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-42.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-29.webp" width="640" height="457" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/wild-7.webp" width="960" height="540" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/action-3.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/gf-31.webp" width="500" height="375" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/vat-45.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-21.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-32.webp" width="640" height="480" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/goo-41.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-35.webp" width="612" height="612" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-47.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-36.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-26.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-41.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-48.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-42.webp" width="750" height="500" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/wild-11.webp" width="960" height="676" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/vat-50.webp" width="960" height="410" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-43.webp" width="489" height="640" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-33.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/goo-47.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-44.webp" width="640" height="390" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-52.webp" width="960" height="410" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-46.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-39.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/action-7.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/gf-48.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-56.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-50.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-14.webp" width="960" height="637" data-set="wild" alt="In the wild">
+        <img src="assets/gallery/gf-51.webp" width="640" height="425" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-55.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/cp-43.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-63.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-52.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-53.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-64.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-49.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-55.webp" width="640" height="501" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-57.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-67.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/goo-64.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-59.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-2.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/cp-52.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-70.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-60.webp" width="404" height="500" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-65.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/action-5.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/vat-72.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-66.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-55.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-69.webp" width="640" height="563" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-75.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/goo-74.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-75.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/cp-58.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/wild-13.webp" width="960" height="636" data-set="wild" alt="In the wild">
+        <img src="assets/gallery/gf-77.webp" width="500" height="332" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-77.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-78.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-79.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/vat-79.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-59.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-80.webp" width="640" height="426" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/goo-78.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/vat-81.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-81.webp" width="400" height="500" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/gf-82.webp" width="640" height="426" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/cp-62.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/wild-6.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/action-10.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/vat-83.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-83.webp" width="640" height="492" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-85.webp" width="640" height="561" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-86.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-64.webp" width="960" height="720" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/goo-91.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-86.webp" width="640" height="426" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/gf-89.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-87.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-90.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-70.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-92.webp" width="960" height="725" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-10.webp" width="960" height="640" data-set="wild" alt="In the wild">
+        <img src="assets/gallery/vat-90.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-94.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-93.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/cp-76.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-95.webp" width="426" height="640" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-92.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-96.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/action-4.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/vat-93.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-97.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/cp-81.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-98.webp" width="375" height="500" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-4.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/vat-95.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-99.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-96.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-100.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/cp-89.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-98.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-74.webp" width="427" height="640" data-set="gf" alt="GazeFollow">
+      </template>
+    </section>
+
+    <section class="section shell results-section" id="results" aria-labelledby="results-title">
+      <div class="section-heading"><h2 id="results-title">Results</h2><a class="icon-button" href="assets/teaser.png" data-lightbox="assets/teaser.png" aria-label="Open paper figure" data-caption="Accuracy and inference cost"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a></div>
+      <div class="efficiency-panel"><div class="chart-area"><div class="chart-header"><div class="segmented" role="group" aria-label="Chart horizontal axis"><button type="button" data-axis="latency" aria-pressed="true" class="is-active">Latency</button><button type="button" data-axis="params" aria-pressed="false">Parameters</button><button type="button" data-axis="flops" aria-pressed="false">Compute</button></div></div><div id="efficiency-chart" class="efficiency-chart"></div><div class="chart-legend"><span><i class="legend-dot ours"></i>EdgeGaze N / S / M</span><span><i class="legend-dot baseline"></i>End-to-end baselines</span></div></div><aside class="variant-panel"><div class="variant-picker" role="group" aria-label="Select EdgeGaze variant"><button data-variant="N" type="button" aria-pressed="false">N</button><button data-variant="S" type="button" aria-pressed="false">S</button><button data-variant="M" type="button" aria-pressed="true" class="is-active">M</button></div><div id="variant-details" aria-live="polite"><h3>EdgeGaze <span>M</span></h3><dl><div><dt>Parameters</dt><dd>26.7 <span>M</span></dd></div><div><dt>Engine latency</dt><dd>4.9 <span>ms</span></dd></div><div><dt>Compute</dt><dd>51.0 <span>GFLOPs</span></dd></div><div><dt>GazeFollow AUC</dt><dd>0.960</dd></div></dl></div></aside></div>
+
+      <div class="table-heading"><h3>Benchmarks</h3><div class="segmented dataset-picker" role="group" aria-label="Select benchmark"><button type="button" data-dataset="gf" aria-pressed="true" class="is-active">GazeFollow</button><button type="button" data-dataset="vat" aria-pressed="false">VideoAttentionTarget</button></div></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark comparison table, scroll horizontally on small screens"><table id="benchmark-table"><caption class="sr-only">Selected end-to-end methods on GazeFollow, as reported in the manuscript.</caption><thead><tr><th scope="col">Method</th><th scope="col">Params (M)</th><th scope="col">AUC ↑</th><th scope="col">Avg. Dist. ↓</th><th scope="col">Min. Dist. ↓</th><th scope="col">mAP ↑</th></tr></thead><tbody><tr><th scope="row">HGTTR</th><td>43.0</td><td>0.917</td><td>0.133</td><td>0.069</td><td>0.547</td></tr><tr><th scope="row">Tonini et al.</th><td>54.0</td><td>0.922</td><td>0.072</td><td>0.033</td><td>0.573</td></tr><tr><th scope="row">GazeHTA</th><td>862.4</td><td>0.929</td><td>0.063</td><td><strong>0.025</strong></td><td>0.626</td></tr><tr class="ours-row"><th scope="row">EdgeGaze <span>N</span></th><td>8.5</td><td>0.955</td><td>0.065</td><td>0.033</td><td>0.721</td></tr><tr class="ours-row"><th scope="row">EdgeGaze <span>S</span></th><td>16.2</td><td>0.959</td><td>0.059</td><td>0.029</td><td>0.771</td></tr><tr class="ours-row selected-row"><th scope="row">EdgeGaze <span>M</span></th><td>26.7</td><td><strong>0.960</strong></td><td><strong>0.056</strong></td><td>0.027</td><td><strong>0.798</strong></td></tr></tbody></table></div>
+      <div class="transfer-strip">
+        <h3>Zero-shot</h3>
+        <div class="transfer-score"><h4>GOO-Real</h4><strong>0.947 <span>AUC</span></strong><strong>0.085 <span>L2</span></strong></div>
+        <div class="transfer-score"><h4>ChildPlay</h4><strong>0.965 <span>AUC</span></strong><strong>0.053 <span>L2</span></strong></div>
+      </div>
+    </section>
+
+    <section class="shell abstract-section" id="abstract" aria-labelledby="abstract-title">
+      <h2 id="abstract-title">Abstract</h2>
+      <p>Gaze target detection on edge devices requires accurately identifying where each person in a scene is looking under tight memory and latency budgets. Existing two-stage approaches rely on a separate head detector and repeated per-person gaze estimation, while recent end-to-end models can grow to hundreds of millions of parameters. We address these limitations with EdgeGaze, a compact end-to-end model built on EdgeCrafter that detects all people and predicts their gaze targets in a single forward pass, with computation nearly independent of the number of people.</p>
+      <p>To enrich this compact model with scene context without adding inference overhead, we use Scene Prior Guidance to learn a Prior-Guided Scene Representation (PGSR) from saliency, object, and head maps during training, while requiring only the input image at inference. For a unified treatment of gaze targets inside and outside the image, we formulate gaze prediction as a Unified Gaze Distribution (UGD), a single distribution over in-frame gaze locations and the out-of-frame outcome.</p>
+      <p>EdgeGaze achieves state-of-the-art performance on GazeFollow and VideoAttentionTarget, with strong zero-shot transfer to GOO-Real and ChildPlay. On GazeFollow, our 26.7M model achieves 0.960 AUC and 0.798 mAP at 4.9 ms per image, compared with 0.929 AUC and 0.626 mAP for GazeHTA, while using over 30× fewer parameters (26.7M vs. 862M). Our smallest variant has only 8.5M parameters and runs at 3.1 ms. These results show that multi-person gaze target detection can be accurate, compact, and fast, making it practical for edge deployment.</p>
+    </section>
+
+    <section class="shell citation-section" id="resources" aria-labelledby="citation-title">
+      <div class="citation-block">
+        <div class="citation-header">
+          <h2 id="citation-title">Citation</h2>
+          <button id="copy-citation" type="button">Copy BibTeX</button>
+        </div>
+        <pre id="citation-text">@misc{edgegaze2027,
+  title  = {{EdgeGaze}: Efficient End-to-End Multi-Person Gaze Target Detection},
+  author = {Jin, Jiping and Yu, Xuanlong and Liu, Longfei and Liang, Wenqi and
+    Li, Da and Feng, Chen-Bin and Zhang, Yanxin and SHEN, Xi},
+  year   = {2026}
+}</pre>
+        <span id="copy-status" class="copy-status" role="status"></span>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="figure-dialog" aria-label="Enlarged figure">
+    <button type="button" class="icon-button dialog-close" id="close-dialog" aria-label="Close figure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button type="button" id="case-prev" class="icon-button case-nav" aria-label="Previous prediction">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
+    <button type="button" id="case-next" class="icon-button case-nav" aria-label="Next prediction">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <div class="dialog-image-wrap"><img id="dialog-image" alt=""></div>
+  </dialog>
+</body>
+</html>
