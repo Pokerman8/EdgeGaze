@@ -4,7 +4,12 @@
 <h3>Efficient End-to-End Multi-Person Gaze Target Detection</h3>
 
 <p>
-  <a href="https://pokerman8.github.io/EdgeGaze/"><img src="assets/edgegaze.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;<strong>Project&nbsp;Page&nbsp;↗</strong></a>&nbsp;·
+  <a href="https://pokerman8.github.io/EdgeGaze/"><img src="assets/edgegaze.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;<strong>Project&nbsp;Page&nbsp;↗</strong></a> &nbsp;·&nbsp;
+  <span><img src="assets/arxiv.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;<strong>arXiv&nbsp;Paper</strong>&nbsp;<small>(soon)</small></span> &nbsp;·&nbsp;
+  <span><img src="assets/huggingface.svg" alt="" width="20" height="20" align="absmiddle">&nbsp;<strong>HF&nbsp;Weights</strong>&nbsp;<small>(soon)</small></span>
+</p>
+
+<p>
   <a href="#quick-start"><strong>Quick&nbsp;start</strong></a>&nbsp;·
   <a href="#model-zoo"><strong>Model&nbsp;zoo</strong></a>&nbsp;·
   <a href="#results"><strong>Results</strong></a>&nbsp;·

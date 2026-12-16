@@ -2,6 +2,7 @@
 
 This source tree retains the original attribution notices in adapted code.
 
+- The arXiv icon is recolored from [Simple Icons](https://github.com/simple-icons/simple-icons/blob/develop/icons/arxiv.svg) (CC0). The Hugging Face logo comes from the [official brand assets](https://huggingface.co/brand).
 - The detector, encoder, and training infrastructure derive from EdgeCrafter
   and its RT-DETR, DEIM and D-FINE lineage. See [EdgeCrafter license](licenses/EdgeCrafter.txt)
   and individual source notices.
