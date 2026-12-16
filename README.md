@@ -4,10 +4,11 @@
 <h3>Efficient End-to-End Multi-Person Gaze Target Detection</h3>
 
 <p>
-  <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
-  <a href="#model-zoo"><strong>Model zoo</strong></a> &nbsp;·&nbsp;
-  <a href="#results"><strong>Results</strong></a> &nbsp;·&nbsp;
-  <a href="#training"><strong>Training</strong></a> &nbsp;·&nbsp;
+  <a href="https://anonymous-edgegaze.pages.dev/"><img src="assets/edgegaze.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;<strong>Project&nbsp;Page&nbsp;↗</strong></a>&nbsp;·
+  <a href="#quick-start"><strong>Quick&nbsp;start</strong></a>&nbsp;·
+  <a href="#model-zoo"><strong>Model&nbsp;zoo</strong></a>&nbsp;·
+  <a href="#results"><strong>Results</strong></a>&nbsp;·
+  <a href="#training"><strong>Training</strong></a>&nbsp;·
   <a href="#deployment"><strong>Deployment</strong></a>
 </p>
 
