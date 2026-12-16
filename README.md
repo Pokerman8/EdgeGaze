@@ -35,6 +35,7 @@ threshold is independent of evaluation.
 
 - [Training, data preparation and ablations](docs/training.md)
 - [Evaluation protocols and metric definitions](docs/evaluation.md)
+- [ONNX export and inference timing](docs/deployment.md)
 - [Third-party components](THIRD_PARTY_NOTICES.md)
 
 ```bash

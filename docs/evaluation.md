@@ -10,7 +10,10 @@ python evaluate.py --dataset childplay --weights outputs/gf/best.pth --num-queri
 The evaluation command prefers EMA, then raw model tensors. Loading is strict.
 Use `--limit 8` only for a smoke test. Limited runs are tagged as partial.
 A query sweep changes the decoder budget at inference, not the checkpoint or
-annotation count. The default budget is 20. Keep the same model and
+annotation count. The default budget is 20. For the validation-selected
+checkpoints the reference evaluation batch size is 16. Reduce it with
+`--batch-size` if necessary. Floating-point score rounding and hence the
+order of nearly tied detections can differ slightly across batch sizes. Keep the same model and
 `--ablation` as the training run.
 
 | Protocol | Assignment and reporting |
@@ -41,3 +44,13 @@ height), `targets` from `evaluation.records.target_record` and a list of
 `predictions`. Each prediction contains a normalized `bbox_xyxy`, head
 `score`, `inout_score` (probability of being inside), and a 2-D
 `gaze_heatmap`. See `evaluation.records.predictions` for an adapter.
+
+## Other-head diagnostic
+
+Use `python -m tools.other_heads observations.jsonl` for an independent
+annotation diagnostic. Each line contains a gazer's normalized `own_box`
+and an array of `head_boxes` in XYXY order plus `gaze_points` in XY order.
+Use valid in-frame annotations only. The diagnostic counts a point at most
+once and excludes both the gazer's head and overlapping detector duplicates
+(IoU ≥ 0.5) before checking other heads. These are point counts, not
+area-normalized prior lift or a reproduction of historical figure statistics.

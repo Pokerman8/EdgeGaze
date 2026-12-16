@@ -57,6 +57,7 @@ class GOORealDatasetTest(unittest.TestCase):
             self.assertEqual(len(dataset), 1)
             _, target = dataset[0]
             image, coco = dataset.load_item(0)
+            self.addCleanup(image.close)
 
         # head box [320,120,400,240] in 640x480 -> normalized cxcywh
         torch.testing.assert_close(
@@ -114,7 +115,8 @@ class ChildPlayGazeDatasetTest(unittest.TestCase):
                 root, split="test", image_size=100, include_unscored_heads_as_aux=False
             )
             _, target = dataset[0]
-            _, coco = dataset.load_item(0)
+            image, coco = dataset.load_item(0)
+            self.addCleanup(image.close)
         self.assertEqual(len(target["boxes"]), 2)
         self.assertEqual(coco["boxes"].shape, (2, 4))
 

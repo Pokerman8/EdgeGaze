@@ -66,7 +66,8 @@ python train.py --dataset vat --model edgegaze_m --init outputs/gf/best.pth --ou
 ```
 
 For distributed training, replace `python train.py` with
-`torchrun --standalone --nproc-per-node=auto train.py`. The batch size is
+`torchrun --standalone --nproc-per-node="$LOCAL_PROCESSES" train.py`, setting
+`LOCAL_PROCESSES` to the desired number of local CUDA workers. The batch size is
 global, not per process; adjust it for the available memory and record any
 recipe changes. Training defaults to 10 epochs, using 20% of the training
 batches per epoch for VAT. Use `--resume outputs/gf/last.pth` with the same

@@ -8,6 +8,7 @@ import torch
 from edgegaze import PRIORS, config_for
 from evaluation.validation import head_only_pairs, merge_records
 from tools.prepare_splits import manifest
+from tools.other_heads import other_head_hits
 
 
 class ReleaseTests(unittest.TestCase):
@@ -37,6 +38,14 @@ class ReleaseTests(unittest.TestCase):
     def test_validation_rejects_conflicting_duplicates(self):
         with self.assertRaises((ValueError, RuntimeError)):
             merge_records(({"same": {"success": 1}}, {"same": {"success": 0}}))
+
+    def test_own_head_takes_precedence_over_others(self):
+        own = [0, 0, 0.3, 0.3]
+        duplicate = [0.05, 0, 0.35, 0.3]
+        other = [0.25, 0, 0.7, 0.3]
+        hits = other_head_hits(own, [duplicate, other], [[0.28, 0.1], [0.32, 0.1], [0.5, 0.1]])
+        self.assertEqual(hits.tolist(), [False, False, True])
+        self.assertEqual(other_head_hits(own, [], [[0.5, 0.1]]).tolist(), [False])
 
     def test_holdout_excludes_whole_images(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -88,12 +88,16 @@ def main():
     parser.add_argument("--dataset", choices=DATASETS, default="gf")
     parser.add_argument("--protocol", choices=("paper", "head_only", "strict_ap", "all"), default="all")
     parser.add_argument("--data-dir", type=Path)
-    parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--workers", type=int, default=0)
     parser.add_argument("--limit", type=int, help="Smoke test only; restrict the number of images")
     parser.add_argument("--score-floor", type=float, default=0.001)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.batch_size < 1 or args.workers < 0 or (args.limit is not None and args.limit < 1):
+        parser.error("Expected a positive batch size and limit, and nonnegative workers")
+    if not 0 <= args.score_floor <= 0.5:
+        parser.error("Choose a score floor between 0 and the deployment threshold (0.5)")
     dataset = make_dataset(args.dataset, args.data_dir)
     selected = dataset if args.limit is None else Subset(dataset, range(min(len(dataset), args.limit)))
     loader = DataLoader(selected, batch_size=args.batch_size, num_workers=args.workers, collate_fn=collate)

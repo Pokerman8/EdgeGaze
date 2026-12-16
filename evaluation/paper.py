@@ -1,4 +1,6 @@
+"""Original all-query assignment with target-dependent matching costs."""
 import math
+
 from engine.edgecrafter.matcher import HungarianMatcher
 from engine.gaze.evaluation import GazeCocoEvaluation
 
