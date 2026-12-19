@@ -12,13 +12,17 @@
   <title>EdgeGaze: Efficient End-to-End Multi-Person Gaze Target Detection</title>
   <meta name="author" content="Jiping Jin, Xuanlong Yu, Longfei Liu, Wenqi Liang, Da Li, Chen-Bin Feng, Yanxin Zhang, Xi SHEN">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=abstract-1">
+  <link rel="stylesheet" href="styles.css?v=video-only">
+  <link rel="stylesheet" href="battle.css?v=compare-3">
   <link rel="stylesheet" href="pipeline.css?v=showcase-2">
+  <link rel="stylesheet" href="frontier.css?v=2">
   <script src="pipeline.js?v=showcase-2" defer></script>
-  <script src="app.js?v=abstract-1" defer></script>
+  <script src="app.js?v=video-only" defer></script>
+  <script src="battle.js?v=compare-3" defer></script>
+  <script src="frontier.js?v=2" defer></script>
   <script src="gallery.js?v=1" defer></script>
-  <script src="gaze-field.js?v=5" defer></script>
-  <script src="video-demo.js?v=showcase-2" defer></script>
+  <script src="gaze-field.js?v=7" defer></script>
+  <script src="video-demo.js?v=video-only" defer></script>
 </head>
 <body>
   <canvas class="page-gaze" aria-hidden="true"></canvas>
@@ -27,7 +31,7 @@
     <div class="nav-shell">
       <a class="brand" href="#" aria-label="EdgeGaze home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16S7 7 16 7s14 9 14 9-5 9-14 9S2 16 2 16Z"/><circle cx="16" cy="16" r="5"/><path d="M24 3v6M21 6h6"/></svg>EdgeGaze<span class="brand-dot">.</span></a>
       <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Navigation menu"></button>
-      <nav id="main-nav" aria-label="Main navigation"><a href="#video-demo">Demo</a><a href="#method">Pipeline</a><a href="#in-the-wild">Gallery</a><a href="#results">Results</a><a href="#abstract">Abstract</a><a href="#resources">Citation</a></nav>
+      <nav id="main-nav" aria-label="Main navigation"><a href="#in-the-wild">Gallery</a><a href="#video-demo">Demo</a><a href="#battle">Compare</a><a href="#method">Pipeline</a><a href="#results">Results</a><a href="#abstract">Abstract</a><a href="#resources">Citation</a></nav>
     </div>
   </header>
 
@@ -65,15 +69,251 @@
           <a class="paper-link pdf-link" href="assets/edgegaze-manuscript.pdf" target="_blank" rel="noopener" title="Open manuscript PDF"><img class="resource-logo" src="assets/logo-arxiv.svg" width="20" height="20" alt=""><span>arXiv</span></a>
         </div>
         </div>
-        <div class="viewer-wrap hero-demo hero-interactive" aria-label="Explore EdgeGaze predictions">
-          <div class="hero-demo-tabs" role="tablist" aria-label="Explore predictions">
-            <button type="button" id="demo-video-tab" role="tab" aria-selected="true" aria-controls="video-demo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12v12H3zM15 10l6-4v12l-6-4"/></svg>Video</button>
-            <button type="button" id="demo-comparison-tab" role="tab" aria-selected="false" aria-controls="method-comparison" tabindex="-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M8 5H3v14h5m8 0h5V5h-5"/></svg>Compare</button>
+      </div>
+    </section>
+
+    <section class="showcase-section section" id="in-the-wild" aria-labelledby="showcase-title">
+      <div class="shell section-heading">
+        <h2 id="showcase-title">Gallery</h2>
+        <div class="gallery-actions">
+          <div class="gallery-picker segmented" role="group" aria-label="Filter predictions">
+            <button type="button" data-gallery="all" aria-pressed="true" class="is-active">All</button>
+            <button type="button" data-gallery="gf" aria-pressed="false">GazeFollow</button>
+            <button type="button" data-gallery="vat" aria-pressed="false">VAT</button>
+            <button type="button" data-gallery="cp" aria-pressed="false">ChildPlay</button>
+            <button type="button" data-gallery="goo" aria-pressed="false">GOO-Real</button>
+            <button type="button" data-gallery="wild" aria-pressed="false">Sports</button>
           </div>
-          <div class="hero-demo-panels">
-    <section class="video-demo-section hero-demo-panel" id="video-demo" role="tabpanel" aria-labelledby="demo-video-tab" data-manifest="assets/video-demo/manifest.json">
-      <h2 class="sr-only" id="video-demo-title">Interactive multi-person gaze video</h2>
-      <div class="video-clip-picker" id="video-clip-picker" role="group" aria-label="Choose a video scene"></div>
+          <button type="button" id="gallery-motion" class="icon-button" aria-label="Pause gallery" title="Pause gallery">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+            </svg>
+          </button>
+          <a id="gallery-zoom" class="icon-button" href="assets/cross-datasets.png" data-lightbox="assets/cross-datasets.png" data-caption="Cross-dataset predictions" aria-label="Open complete figure" title="Open paper figure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a>
+        </div>
+      </div>
+      <div class="gallery-wall">
+        <noscript><img src="assets/cross-datasets.png" width="2220" height="1636" alt="EdgeGaze predictions across four datasets" loading="lazy"></noscript>
+      </div>
+      <template id="gallery-cases">
+        <img src="assets/gallery/wild-1.webp" width="960" height="599" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/cp-7.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-89.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-37.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-3.webp" width="800" height="450" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/gf-11.webp" width="640" height="313" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-80.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-70.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-8.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/vat-11.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/vat-82.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-3.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-62.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-12.webp" width="960" height="641" data-set="wild" alt="In the wild">
+        <img src="assets/gallery/goo-59.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/wild-15.webp" width="960" height="639" data-set="wild" alt="In the wild">
+        <img src="assets/gallery/gf-30.webp" width="640" height="422" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/wild-5.webp" width="824" height="464" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/gf-24.webp" width="500" height="399" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-54.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-43.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/goo-4.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/action-2.webp" width="960" height="506" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/gf-88.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-3.webp" width="800" height="534" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-13.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-8.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-83.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-23.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-49.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/wild-9.webp" width="960" height="646" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/gf-34.webp" width="640" height="440" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-45.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-44.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-56.webp" width="363" height="300" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-23.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-54.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-27.webp" width="640" height="425" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-65.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/action-1.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/cp-65.webp" width="960" height="720" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-49.webp" width="640" height="457" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-60.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/goo-29.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-22.webp" width="640" height="360" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-24.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-4.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-67.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-38.webp" width="640" height="408" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-6.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-76.webp" width="640" height="424" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-11.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-18.webp" width="640" height="424" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-8.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/goo-3.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-58.webp" width="479" height="640" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/cp-29.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-33.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-14.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/action-6.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/gf-40.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-68.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-17.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-85.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-73.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-15.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/vat-22.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-47.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/gf-1.webp" width="640" height="424" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-15.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-24.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-2.webp" width="448" height="299" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/gf-5.webp" width="640" height="478" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-28.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-1.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/goo-22.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-6.webp" width="500" height="248" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-9.webp" width="392" height="300" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-31.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-12.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/action-8.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/cp-5.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-14.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-32.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-16.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-23.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/cp-13.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-17.webp" width="640" height="480" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/vat-33.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-19.webp" width="375" height="500" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-34.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-20.webp" width="400" height="267" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-17.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-25.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-38.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-26.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-37.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-28.webp" width="300" height="400" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-20.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-42.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-29.webp" width="640" height="457" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/wild-7.webp" width="960" height="540" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/action-3.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/gf-31.webp" width="500" height="375" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/vat-45.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-21.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-32.webp" width="640" height="480" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/goo-41.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-35.webp" width="612" height="612" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-47.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-36.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-26.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-41.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-48.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-42.webp" width="750" height="500" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/wild-11.webp" width="960" height="676" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/vat-50.webp" width="960" height="410" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-43.webp" width="489" height="640" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-33.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/goo-47.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-44.webp" width="640" height="390" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-52.webp" width="960" height="410" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-46.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-39.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/action-7.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/gf-48.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-56.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-50.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-14.webp" width="960" height="637" data-set="wild" alt="In the wild">
+        <img src="assets/gallery/gf-51.webp" width="640" height="425" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-55.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/cp-43.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-63.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-52.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-53.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-64.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-49.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-55.webp" width="640" height="501" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-57.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-67.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/goo-64.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-59.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-2.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/cp-52.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-70.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-60.webp" width="404" height="500" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-65.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/action-5.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/vat-72.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-66.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-55.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-69.webp" width="640" height="563" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-75.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/goo-74.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-75.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/cp-58.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/wild-13.webp" width="960" height="636" data-set="wild" alt="In the wild">
+        <img src="assets/gallery/gf-77.webp" width="500" height="332" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-77.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-78.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-79.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/vat-79.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-59.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-80.webp" width="640" height="426" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/goo-78.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/vat-81.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-81.webp" width="400" height="500" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/gf-82.webp" width="640" height="426" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/cp-62.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/wild-6.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/action-10.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/vat-83.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-83.webp" width="640" height="492" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/gf-85.webp" width="640" height="561" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-86.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-64.webp" width="960" height="720" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/goo-91.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-86.webp" width="640" height="426" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/gf-89.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-87.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-90.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/cp-70.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-92.webp" width="960" height="725" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-10.webp" width="960" height="640" data-set="wild" alt="In the wild">
+        <img src="assets/gallery/vat-90.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-94.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-93.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/cp-76.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-95.webp" width="426" height="640" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/vat-92.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-96.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/action-4.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
+        <img src="assets/gallery/vat-93.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-97.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/cp-81.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/gf-98.webp" width="375" height="500" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/wild-4.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
+        <img src="assets/gallery/vat-95.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-99.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
+        <img src="assets/gallery/goo-96.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
+        <img src="assets/gallery/gf-100.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
+        <img src="assets/gallery/cp-89.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
+        <img src="assets/gallery/vat-98.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-74.webp" width="427" height="640" data-set="gf" alt="GazeFollow">
+      </template>
+    </section>
+
+    <section class="shell hero-interactive" id="video-demo" aria-labelledby="video-demo-title" data-manifest="assets/video-demo/manifest.json?v=compare-3">
+      <div class="demo-intro">
+        <h2 id="video-demo-title">Every gaze. <span>One forward pass.</span></h2>
+        <p>EdgeGaze detects who is looking where<span>, for everyone in the scene</span>, in real time.</p>
+      </div>
+      <div class="clip-reel">
+        <span class="video-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12v12H3zM15 10l6-4v12l-6-4"/></svg><span>Video</span></span>
+        <button type="button" data-reel="-1" aria-label="Previous video">‹</button>
+        <div class="video-clip-picker" id="video-clip-picker" role="group" aria-label="Choose a video scene"></div>
+        <button type="button" data-reel="1" aria-label="Next video">›</button>
+      </div>
       <div class="video-demo-card" id="video-demo-card" aria-busy="true">
         <div class="video-demo-toolbar">
           <span class="sr-only" id="video-clip-title"></span>
@@ -98,25 +338,129 @@
       <p class="video-scene-description sr-only" id="video-scene-description"></p>
       <noscript><p class="noscript-note">Enable JavaScript to select a person and explore the video predictions.</p></noscript>
     </section>
-          <section class="hero-demo-panel" id="method-comparison" role="tabpanel" aria-labelledby="demo-comparison-tab" hidden>
-            <div class="viewer-controls" role="group" aria-label="Compare predictions with EdgeGaze">
-              <button type="button" data-prediction="edgegaze" aria-pressed="false">EdgeGaze</button>
-              <button type="button" class="is-active" data-prediction="gazehta" aria-pressed="true">GazeHTA</button>
-              <button type="button" data-prediction="gazelle" aria-pressed="false">Gaze-LLE</button>
-            </div>
-            <div class="prediction-stage">
-              <img id="prediction-image" src="assets/prediction-gazehta.png" width="824" height="464" alt="GazeHTA predictions" loading="lazy">
-              <img class="compare-ours" src="assets/prediction-edgegaze.png" width="824" height="464" alt="EdgeGaze predictions" loading="lazy">
-              <span class="compare-label">EdgeGaze</span>
-              <span id="compare-baseline" class="compare-label">GazeHTA</span>
-              <span class="compare-handle" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4m8-8 4 4-4 4"/></svg></span>
-              <input id="compare-split" type="range" min="0" max="100" value="55" aria-label="EdgeGaze share of the comparison">
-            </div>
-          </section>
-          </div>
+    </section>
+
+    <section class="shell section battle" id="battle" aria-labelledby="battle-title">
+      <div class="battle-heading">
+        <h2 id="battle-title">Same scene. <span>Faster inference.</span></h2>
+        <div class="segmented" role="group" aria-label="Compare EdgeGaze-M with">
+          <button type="button" data-rival="gazehta" class="is-active" aria-pressed="true">GazeHTA</button>
+          <button type="button" data-rival="gazelle" aria-pressed="false">Gaze-LLE</button>
+          <button type="button" data-rival="hgttr" aria-pressed="false">HGTTR</button>
         </div>
       </div>
-
+      <div class="battle-player" data-layout="dual">
+        <div class="battle-tools">
+          <div class="segmented" role="group" aria-label="Comparison collection">
+            <button type="button" data-collection="wild" class="is-active" aria-pressed="true">In the Wild</button>
+            <button type="button" data-collection="benchmark" aria-pressed="false">Benchmark</button>
+          </div>
+          <button id="battle-info" type="button" aria-haspopup="dialog" aria-controls="speed-details"></button>
+          <div class="layout-switch" role="group" aria-label="Comparison layout">
+            <button type="button" data-layout-mode="dual" aria-pressed="true">Side by side</button>
+            <button type="button" data-layout-mode="overlay" aria-pressed="false">Overlay</button>
+            <button type="button" data-layout-mode="wipe" id="battle-wipe" aria-pressed="false">Wipe</button>
+          </div>
+        </div>
+        <div class="battle-hud">
+          <h3>EdgeGaze-M</h3><span id="edge-cost"></span>
+          <h3 id="rival-name">GazeHTA</h3><span id="rival-cost"></span>
+        </div>
+        <div class="battle-stage">
+          <video id="battle-source" muted playsinline preload="none" hidden></video>
+          <canvas aria-label="EdgeGaze-M predictions"></canvas>
+          <canvas aria-label="Baseline predictions"></canvas>
+          <input id="battle-divider" type="range" min="0" max="100" value="50" aria-label="Video comparison divider" hidden>
+          <span class="wipe-line" aria-hidden="true"></span>
+          <button id="battle-retry" type="button" hidden>Retry video</button>
+        </div>
+        <div class="battle-scrub">
+          <button id="battle-play" type="button" aria-label="Play comparison" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg>
+          </button>
+          <div class="battle-track">
+            <div class="battle-errors" hidden>
+              <div class="error-labels">
+                <strong id="edge-error"></strong>
+                <span>Target error ↓</span>
+                <strong id="rival-error"></strong>
+              </div>
+              <svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+                <path id="edge-curve"></path>
+                <path id="rival-curve"></path>
+              </svg>
+            </div>
+            <input id="battle-time" type="range" min="0" value="0" step="1" aria-label="Comparison frame" disabled>
+          </div>
+          <button type="button" id="battle-moment" title="Replay the largest sustained separation at quarter speed" disabled>Replay ¼×</button>
+          <button type="button" id="battle-rate" aria-label="Playback speed">1×</button>
+          <button id="battle-auto" type="button" aria-pressed="true" title="Cycle scenes, then switch methods">Auto</button>
+          <button id="battle-expand" type="button" aria-label="Expand comparison">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+        </div>
+        <div class="battle-picks">
+          <div class="battle-scene">
+            <strong id="scene-title"></strong>
+            <span id="scene-source"></span>
+          </div>
+          <div class="battle-clips" role="group" aria-label="Select comparison scene"></div>
+          <div class="battle-people" role="group" aria-label="Follow a person in both videos"></div>
+          <div class="battle-layers">
+            <button type="button" id="battle-trails" aria-pressed="false">Trails</button>
+            <button type="button" id="battle-smooth" aria-pressed="true" title="Switch between display smoothing and raw model outputs">Smooth</button>
+            <button type="button" id="battle-zoom" aria-pressed="false" title="Magnify the same ground-truth region on both sides" hidden>Zoom 2×</button>
+            <button type="button" id="battle-reference" aria-pressed="true" hidden></button>
+          </div>
+          <div id="battle-status"></div>
+        </div>
+      </div>
+      <div class="battle-heading speed-heading" id="speed">
+        <h2 id="speed-title">Speed &amp; scale</h2>
+        <div class="speed-tools">
+          <div class="segmented" role="group" aria-label="Benchmark hardware">
+            <button type="button" data-device="latency" class="is-active" aria-pressed="true">RTX 2080 Ti</button>
+            <button type="button" data-device="orin" aria-pressed="false">Orin</button>
+          </div>
+          <button class="icon-button" type="button" id="speed-pause" aria-label="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button>
+          <button class="icon-button" type="button" id="speed-info" aria-haspopup="dialog" aria-label="Comparison and timing details">i</button>
+        </div>
+      </div>
+      <div class="race-panel" role="group" aria-labelledby="speed-title">
+        <div class="race-charts">
+          <div class="race-speed">
+            <div class="race-heading">
+              <h3>Projected throughput</h3>
+              <button type="button" id="speed-replay" aria-label="Replay speed comparison" title="Replay">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.25 6M4 4v6h6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+              </button>
+            </div>
+            <div class="race-lanes" role="group" aria-label="Projected frames per second and measured engine latency"></div>
+          </div>
+          <div class="particle-panel">
+            <div class="race-heading"><h3>Parameters</h3></div>
+            <div class="cloud-grid" role="group" aria-label="Parameter counts in millions"></div>
+          </div>
+        </div>
+        <div class="race-insight" aria-live="polite" aria-atomic="true">
+          <p><b id="speed-model"></b> vs <b id="speed-baseline"></b></p>
+          <p><strong id="speed-ratio"></strong> throughput</p>
+          <p><strong id="saved-time"></strong> lower latency</p>
+          <p><strong id="saved-params"></strong> fewer parameters</p>
+          <p id="no-timing" hidden>No Orin timing for this baseline</p>
+        </div>
+      </div>
+      <dialog id="speed-details" aria-labelledby="speed-details-title">
+        <button class="icon-button dialog-close" type="button" aria-label="Close details">×</button>
+        <h3 id="speed-details-title">Behind the comparison</h3>
+        <p>Each model predicts independently on the same frames using GazeFollow weights. Head overlap alone links predictions to the selected person. A missing match is not a gaze prediction.</p>
+        <p>In the Wild uses Mixkit footage without gaze labels. Blue corners mark detected objects, not ground truth. Benchmark uses white rings for visible, annotated targets in ChildPlay and VideoAttentionTarget. These are selected examples, not aggregate accuracy.</p>
+        <p>In the Wild, turn Smooth off for raw predictions. Benchmark always shows raw predictions. Select one face to see distance to the annotated target in pixels at 1280 × 720. Both curves use the same scale. Gaps mean no match or no visible target.</p>
+        <p>Trails show the preceding half-second. Replay slows a sustained difference in target error (or prediction separation without labels), regardless of which method is closer. Zoom follows the white target, not a prediction.</p>
+        <p>Latency measures TensorRT FP16 engine execution at batch 1 on RTX 2080 Ti (100 GazeFollow images) or Jetson AGX Orin. Two-stage methods include YOLOv5m head detection and NMS. Unmeasured results are not estimated.</p>
+        <p>Projected FPS is 1,000 divided by the average latency in milliseconds, not live video playback or measured application throughput. The race animates to these values on a shared linear scale.</p>
+        <p>Each sphere’s projected area and particle count scale with parameter count. Choose an EdgeGaze model and a baseline to compare them.</p>
+      </dialog>
     </section>
 
     <section class="method-section" id="method" aria-labelledby="method-title"><div class="shell section">
@@ -336,241 +680,49 @@
       <dialog class="pipeline-dialog" aria-label="Expanded EdgeGaze diagram"></dialog>
     </div></section>
 
-    <section class="showcase-section section" id="in-the-wild" aria-labelledby="showcase-title">
-      <div class="shell section-heading">
-        <h2 id="showcase-title">Gallery</h2>
-        <div class="gallery-actions">
-          <div class="gallery-picker segmented" role="group" aria-label="Filter predictions">
-            <button type="button" data-gallery="all" aria-pressed="true" class="is-active">All</button>
-            <button type="button" data-gallery="gf" aria-pressed="false">GazeFollow</button>
-            <button type="button" data-gallery="vat" aria-pressed="false">VAT</button>
-            <button type="button" data-gallery="cp" aria-pressed="false">ChildPlay</button>
-            <button type="button" data-gallery="goo" aria-pressed="false">GOO-Real</button>
-            <button type="button" data-gallery="wild" aria-pressed="false">Sports</button>
-          </div>
-          <button type="button" id="gallery-motion" class="icon-button" aria-label="Pause gallery" title="Pause gallery">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M6 4h4v16H6zm8 0h4v16h-4z"/>
-            </svg>
-          </button>
-          <a id="gallery-zoom" class="icon-button" href="assets/cross-datasets.png" data-lightbox="assets/cross-datasets.png" data-caption="Cross-dataset predictions" aria-label="Open complete figure" title="Open paper figure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a>
-        </div>
-      </div>
-      <div class="gallery-wall">
-        <img src="assets/cross-datasets.png" width="2220" height="1636" alt="EdgeGaze predictions across four datasets" loading="lazy">
-      </div>
-      <template id="gallery-cases">
-        <img src="assets/gallery/wild-1.webp" width="960" height="599" data-set="wild" data-sport alt="Sports">
-        <img src="assets/gallery/cp-7.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/vat-89.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-37.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/wild-3.webp" width="800" height="450" data-set="wild" data-sport alt="Sports">
-        <img src="assets/gallery/gf-11.webp" width="640" height="313" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-80.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-70.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/wild-8.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
-        <img src="assets/gallery/vat-11.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/vat-82.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/cp-3.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-62.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/wild-12.webp" width="960" height="641" data-set="wild" alt="In the wild">
-        <img src="assets/gallery/goo-59.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/wild-15.webp" width="960" height="639" data-set="wild" alt="In the wild">
-        <img src="assets/gallery/gf-30.webp" width="640" height="422" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/wild-5.webp" width="824" height="464" data-set="wild" data-sport alt="Sports">
-        <img src="assets/gallery/gf-24.webp" width="500" height="399" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-54.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/vat-43.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/goo-4.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/action-2.webp" width="960" height="506" data-set="action" data-sport alt="Sports">
-        <img src="assets/gallery/gf-88.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-3.webp" width="800" height="534" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-13.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-8.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/goo-83.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/gf-23.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-49.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/wild-9.webp" width="960" height="646" data-set="wild" data-sport alt="Sports">
-        <img src="assets/gallery/gf-34.webp" width="640" height="440" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-45.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/vat-44.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-56.webp" width="363" height="300" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-23.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-54.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-27.webp" width="640" height="425" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-65.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/action-1.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
-        <img src="assets/gallery/cp-65.webp" width="960" height="720" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-49.webp" width="640" height="457" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-60.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/goo-29.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/gf-22.webp" width="640" height="360" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-24.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/vat-4.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-67.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-38.webp" width="640" height="408" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-6.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-76.webp" width="640" height="424" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-11.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-18.webp" width="640" height="424" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-8.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/goo-3.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/gf-58.webp" width="479" height="640" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/cp-29.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-33.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-14.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/action-6.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
-        <img src="assets/gallery/gf-40.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-68.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-17.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/cp-85.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-73.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/goo-15.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/vat-22.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-47.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/gf-1.webp" width="640" height="424" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-15.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/vat-24.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-2.webp" width="448" height="299" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/gf-5.webp" width="640" height="478" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-28.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/cp-1.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/goo-22.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/gf-6.webp" width="500" height="248" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-9.webp" width="392" height="300" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-31.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-12.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/action-8.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
-        <img src="assets/gallery/cp-5.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-14.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-32.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-16.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/goo-23.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/cp-13.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-17.webp" width="640" height="480" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/vat-33.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-19.webp" width="375" height="500" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-34.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-20.webp" width="400" height="267" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-17.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-25.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-38.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-26.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/goo-37.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/gf-28.webp" width="300" height="400" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-20.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/vat-42.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-29.webp" width="640" height="457" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/wild-7.webp" width="960" height="540" data-set="wild" data-sport alt="Sports">
-        <img src="assets/gallery/action-3.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
-        <img src="assets/gallery/gf-31.webp" width="500" height="375" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/vat-45.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/cp-21.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-32.webp" width="640" height="480" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/goo-41.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/gf-35.webp" width="612" height="612" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-47.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-36.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-26.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-41.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-48.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-42.webp" width="750" height="500" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/wild-11.webp" width="960" height="676" data-set="wild" data-sport alt="Sports">
-        <img src="assets/gallery/vat-50.webp" width="960" height="410" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-43.webp" width="489" height="640" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-33.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/goo-47.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/gf-44.webp" width="640" height="390" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-52.webp" width="960" height="410" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-46.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-39.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/action-7.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
-        <img src="assets/gallery/gf-48.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-56.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-50.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/wild-14.webp" width="960" height="637" data-set="wild" alt="In the wild">
-        <img src="assets/gallery/gf-51.webp" width="640" height="425" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/goo-55.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/cp-43.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/vat-63.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-52.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-53.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-64.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/cp-49.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-55.webp" width="640" height="501" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-57.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-67.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/goo-64.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/gf-59.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/wild-2.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
-        <img src="assets/gallery/cp-52.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/vat-70.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-60.webp" width="404" height="500" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-65.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/action-5.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
-        <img src="assets/gallery/vat-72.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-66.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-55.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-69.webp" width="640" height="563" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-75.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/goo-74.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/gf-75.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/cp-58.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/wild-13.webp" width="960" height="636" data-set="wild" alt="In the wild">
-        <img src="assets/gallery/gf-77.webp" width="500" height="332" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-77.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-78.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-79.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/vat-79.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/cp-59.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-80.webp" width="640" height="426" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/goo-78.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/vat-81.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-81.webp" width="400" height="500" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/gf-82.webp" width="640" height="426" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/cp-62.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/wild-6.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
-        <img src="assets/gallery/action-10.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
-        <img src="assets/gallery/vat-83.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-83.webp" width="640" height="492" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-85.webp" width="640" height="561" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-86.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/cp-64.webp" width="960" height="720" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/goo-91.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/gf-86.webp" width="640" height="426" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/gf-89.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-87.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-90.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/cp-70.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-92.webp" width="960" height="725" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/wild-10.webp" width="960" height="640" data-set="wild" alt="In the wild">
-        <img src="assets/gallery/vat-90.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-94.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/goo-93.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/cp-76.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-95.webp" width="426" height="640" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-92.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-96.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/action-4.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
-        <img src="assets/gallery/vat-93.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-97.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/cp-81.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-98.webp" width="375" height="500" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/wild-4.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
-        <img src="assets/gallery/vat-95.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-99.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/goo-96.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/gf-100.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/cp-89.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/vat-98.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-74.webp" width="427" height="640" data-set="gf" alt="GazeFollow">
-      </template>
-    </section>
-
     <section class="section shell results-section" id="results" aria-labelledby="results-title">
-      <div class="section-heading"><h2 id="results-title">Results</h2><a class="icon-button" href="assets/teaser.png" data-lightbox="assets/teaser.png" aria-label="Open paper figure" data-caption="Accuracy and inference cost"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a></div>
-      <div class="efficiency-panel"><div class="chart-area"><div class="chart-header"><div class="segmented" role="group" aria-label="Chart horizontal axis"><button type="button" data-axis="latency" aria-pressed="true" class="is-active">Latency</button><button type="button" data-axis="params" aria-pressed="false">Parameters</button><button type="button" data-axis="flops" aria-pressed="false">Compute</button></div></div><div id="efficiency-chart" class="efficiency-chart"></div><div class="chart-legend"><span><i class="legend-dot ours"></i>EdgeGaze N / S / M</span><span><i class="legend-dot baseline"></i>End-to-end baselines</span></div></div><aside class="variant-panel"><div class="variant-picker" role="group" aria-label="Select EdgeGaze variant"><button data-variant="N" type="button" aria-pressed="false">N</button><button data-variant="S" type="button" aria-pressed="false">S</button><button data-variant="M" type="button" aria-pressed="true" class="is-active">M</button></div><div id="variant-details" aria-live="polite"><h3>EdgeGaze <span>M</span></h3><dl><div><dt>Parameters</dt><dd>26.7 <span>M</span></dd></div><div><dt>Engine latency</dt><dd>4.9 <span>ms</span></dd></div><div><dt>Compute</dt><dd>51.0 <span>GFLOPs</span></dd></div><div><dt>GazeFollow AUC</dt><dd>0.960</dd></div></dl></div></aside></div>
-
+      <div class="section-heading">
+        <h2 id="results-title">Results</h2>
+        <a class="icon-button" href="assets/teaser.png" data-lightbox="assets/teaser.png" aria-label="Open paper figure" data-caption="Accuracy and inference cost"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a>
+      </div>
+      <div id="frontier">
+        <div class="frontier-toolbar">
+          <h3>Accuracy meets <span>efficiency.</span></h3>
+          <div class="segmented" role="group" aria-label="Bubble chart dataset">
+            <button type="button" data-bench="gf" class="is-active" aria-pressed="true">GazeFollow</button>
+            <button type="button" data-bench="vat" aria-pressed="false">VideoAttentionTarget</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Bubble chart vertical axis">
+            <button type="button" data-score="auc" class="is-active" aria-pressed="true">AUC ↑</button>
+            <button type="button" data-score="dist" aria-pressed="false">Avg. L2 ↓</button>
+          </div>
+        </div>
+        <div class="frontier-plot">
+          <svg role="group" aria-label="Accuracy and inference costs. The upper left is better." aria-describedby="frontier-details"></svg>
+          <div class="frontier-tip" hidden></div>
+        </div>
+        <div class="frontier-foot">
+          <div class="segmented" role="group" aria-label="Bubble chart horizontal axis">
+            <button type="button" data-cost="latency" class="is-active" aria-pressed="true">Latency</button>
+            <button type="button" data-cost="params" aria-pressed="false">Parameters</button>
+            <button type="button" data-cost="flops" aria-pressed="false">Compute</button>
+          </div>
+          <div class="frontier-legend">
+            <span>Pareto frontier</span><span>Area = parameters</span>
+            <button class="icon-button" id="frontier-info" aria-haspopup="dialog" aria-label="How to read the chart" type="button">i</button>
+          </div>
+        </div>
+        <dialog id="frontier-details" aria-labelledby="frontier-help">
+          <button class="icon-button dialog-close" type="button" aria-label="Close details">×</button>
+          <h3 id="frontier-help">Reading the bubbles</h3>
+          <p>Move toward the upper left for better accuracy at lower cost. The line connects models that no other plotted model matches or beats on both axes while improving at least one. Bubble area represents total parameters.</p>
+          <p>Hover or tap a label to compare. Select an EdgeGaze variant or a baseline to keep it as your reference. Press Escape or tap the background to dismiss.</p>
+          <p>Scores are reported under the paper’s respective evaluation protocols. Only models with both measurements are shown. Sharingan has no reported VideoAttentionTarget AUC.</p>
+          <p>Costs use the same GazeFollow reference workload for both datasets. Latency is mean TensorRT FP16 engine time on an RTX 2080 Ti, batch 1. Two-stage methods include the head detector. Compute uses the paper’s formulas at 5.99 detected heads per image.</p>
+        </dialog>
+      </div>
+      <details class="benchmark-details">
+      <summary>Full benchmarks</summary>
       <div class="table-heading"><h3>Benchmarks</h3><div class="segmented dataset-picker" role="group" aria-label="Select benchmark"><button type="button" data-dataset="gf" aria-pressed="true" class="is-active">GazeFollow</button><button type="button" data-dataset="vat" aria-pressed="false">VideoAttentionTarget</button></div></div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark comparison table, scroll horizontally on small screens"><table id="benchmark-table"><caption class="sr-only">Selected end-to-end methods on GazeFollow, as reported in the manuscript.</caption><thead><tr><th scope="col">Method</th><th scope="col">Params (M)</th><th scope="col">AUC ↑</th><th scope="col">Avg. Dist. ↓</th><th scope="col">Min. Dist. ↓</th><th scope="col">mAP ↑</th></tr></thead><tbody><tr><th scope="row">HGTTR</th><td>43.0</td><td>0.917</td><td>0.133</td><td>0.069</td><td>0.547</td></tr><tr><th scope="row">Tonini et al.</th><td>54.0</td><td>0.922</td><td>0.072</td><td>0.033</td><td>0.573</td></tr><tr><th scope="row">GazeHTA</th><td>862.4</td><td>0.929</td><td>0.063</td><td><strong>0.025</strong></td><td>0.626</td></tr><tr class="ours-row"><th scope="row">EdgeGaze <span>N</span></th><td>8.5</td><td>0.955</td><td>0.065</td><td>0.033</td><td>0.721</td></tr><tr class="ours-row"><th scope="row">EdgeGaze <span>S</span></th><td>16.2</td><td>0.959</td><td>0.059</td><td>0.029</td><td>0.771</td></tr><tr class="ours-row selected-row"><th scope="row">EdgeGaze <span>M</span></th><td>26.7</td><td><strong>0.960</strong></td><td><strong>0.056</strong></td><td>0.027</td><td><strong>0.798</strong></td></tr></tbody></table></div>
       <div class="transfer-strip">
@@ -578,6 +730,7 @@
         <div class="transfer-score"><h4>GOO-Real</h4><strong>0.947 <span>AUC</span></strong><strong>0.085 <span>L2</span></strong></div>
         <div class="transfer-score"><h4>ChildPlay</h4><strong>0.965 <span>AUC</span></strong><strong>0.053 <span>L2</span></strong></div>
       </div>
+      </details>
     </section>
 
     <section class="shell abstract-section" id="abstract" aria-labelledby="abstract-title">

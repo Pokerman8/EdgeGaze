@@ -18,34 +18,32 @@
   const fullscreen = section.querySelector('#video-fullscreen');
   const download = section.querySelector('#video-overlay-download');
   const startButton = section.querySelector('#video-start-playback');
-  const demoTabs = [...document.querySelectorAll('.hero-demo-tabs [role="tab"]')];
-  const comparisonPanel = document.querySelector('#method-comparison');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const modeButtons = [...section.querySelectorAll('[data-video-mode]')];
   const manifestURL = new URL(section.dataset.manifest, document.baseURI);
   const assetBase = new URL('./', manifestURL);
   const state = {
     clips: [], clip: null, data: null, people: new Map(), selected: null,
-    mode: 'all', generation: 0, controller: null, frameCallback: null,
+    mode: 'all', tour: false, suspended: false, generation: 0, controller: null, frameCallback: null,
     animation: null, displayedTime: 0, ready: false, failed: false, size: null,
-    cleanupMedia: null, tab: 'video', playbackIntent: !reducedMotion.matches, playPending: false, playRequest: 0
+    cleanupMedia: null, playbackIntent: !reducedMotion.matches, playPending: false, playRequest: 0
   };
 
   // Playback is controlled here rather than by a native autoplay attribute so
-  // reduced-motion preferences and a user's pause survive panel/scene changes.
+  // reduced-motion preferences and a user's pause survive scene changes.
   video.muted = true;
   async function requestPlayback() {
-    if (!state.ready || state.failed || state.tab !== 'video' || !state.playbackIntent) return;
+    if (!state.ready || state.failed || state.suspended || !state.playbackIntent) return;
     const generation = state.generation;
     const request = ++state.playRequest;
     state.playPending = true;
     try {
       await video.play();
       if (generation !== state.generation || request !== state.playRequest) return;
-      if (state.tab !== 'video' || !state.playbackIntent) video.pause();
+      if (state.suspended || !state.playbackIntent) video.pause();
       else startButton.hidden = true;
     } catch (_error) {
-      if (generation !== state.generation || request !== state.playRequest || state.tab !== 'video') return;
+      if (generation !== state.generation || request !== state.playRequest) return;
       state.playbackIntent = false;
       startButton.hidden = false;
     } finally {
@@ -53,42 +51,7 @@
     }
   }
 
-  function activateTab(name, focus = false) {
-    if (name === state.tab) return;
-    if (name === 'comparison') {
-      if (state.ready && !state.playPending) state.playbackIntent = !video.paused;
-      state.tab = name;
-      video.pause();
-    } else state.tab = name;
-    section.hidden = name !== 'video';
-    comparisonPanel.hidden = name !== 'comparison';
-    demoTabs.forEach(tab => {
-      const selected = tab.id === (name === 'video' ? 'demo-video-tab' : 'demo-comparison-tab');
-      tab.setAttribute('aria-selected', String(selected));
-      tab.tabIndex = selected ? 0 : -1;
-      if (selected && focus) tab.focus();
-    });
-    if (name === 'video') {
-      draw();
-      if (state.playbackIntent) requestPlayback();
-    }
-  }
 
-  demoTabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => activateTab(index === 0 ? 'video' : 'comparison'));
-    tab.addEventListener('keydown', event => {
-      let target;
-      if (event.key === 'ArrowRight') target = (index + 1) % demoTabs.length;
-      else if (event.key === 'ArrowLeft') target = (index + demoTabs.length - 1) % demoTabs.length;
-      else if (event.key === 'Home') target = 0;
-      else if (event.key === 'End') target = demoTabs.length - 1;
-      else return;
-      event.preventDefault();
-      activateTab(target === 0 ? 'video' : 'comparison', true);
-    });
-  });
-  document.querySelectorAll('a[href="#video-demo"]').forEach(link => link.addEventListener('click', () => activateTab('video')));
-  window.addEventListener('hashchange', () => { if (location.hash === '#video-demo') activateTab('video'); });
   startButton.addEventListener('click', () => {
     startButton.hidden = true;
     state.playbackIntent = true;
@@ -402,6 +365,7 @@
 
   function selectPerson(id) {
     if (!state.ready || !state.people.has(id)) return;
+    video.loop = true;
     state.selected = id;
     state.mode = 'person';
     updateSelection();
@@ -435,6 +399,22 @@
     }
   }
 
+  function changeScene(direction, automatic = false) {
+    if (!state.clips.length) return;
+    const index = state.clips.indexOf(state.clip);
+    chooseScene(state.clips[(index + direction + state.clips.length) % state.clips.length], automatic);
+  }
+
+  function chooseScene(clip, automatic = false) {
+    state.tour = automatic;
+    video.loop = !automatic;
+    if (state.clip !== clip || state.failed) loadClip(clip);
+  }
+
+  section.querySelectorAll('[data-reel]').forEach(button => {
+    button.addEventListener('click', () => changeScene(Number(button.dataset.reel)));
+  });
+
   async function loadClip(clip) {
     const generation = ++state.generation;
     state.controller?.abort();
@@ -462,6 +442,7 @@
     modeButtons.forEach(button => { button.disabled = true; button.classList.remove('is-active'); button.setAttribute('aria-pressed', 'false'); });
     clipPicker.querySelectorAll('button').forEach(button => {
       const active = button.dataset.clipId === clip.id;
+      if (active) clipPicker.scrollLeft = button.offsetLeft - clipPicker.firstElementChild.offsetLeft;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
     });
@@ -495,8 +476,8 @@
         modeButtons.forEach(button => { button.disabled = false; });
         updateSelection();
         startFrames();
-        if (state.playbackIntent && state.tab === 'video') requestPlayback();
-        else startButton.hidden = state.tab !== 'video';
+        if (state.playbackIntent) requestPlayback();
+        else startButton.hidden = false;
       };
       const onError = () => {
         if (!current() || !video.error) return;
@@ -537,6 +518,7 @@
         ids.add(clip.id);
       }
       state.clips = manifest.videos;
+      document.dispatchEvent(new CustomEvent('demo-scenes', { detail: manifest.comparisons || [] }));
       clipPicker.replaceChildren();
       for (const clip of state.clips) {
         const button = document.createElement('button');
@@ -552,10 +534,10 @@
         } else button.textContent = clip.short_title || clip.title;
         button.title = clip.title;
         button.setAttribute('aria-pressed', 'false');
-        button.addEventListener('click', () => { if (state.clip?.id !== clip.id || state.failed) loadClip(clip); });
+        button.addEventListener('click', () => chooseScene(clip));
         clipPicker.append(button);
       }
-      await loadClip(state.clips[0]);
+      chooseScene(state.clips[0], state.clips.length > 5 && !reducedMotion.matches);
     } catch (_error) {
       fail(location.protocol === 'file:' ? 'Open this page through a web server to load the video demo.' : 'Video scenes could not be loaded. Please try again.');
     }
@@ -564,19 +546,27 @@
   modeButtons.forEach(button => button.addEventListener('click', () => {
     if (!state.ready) return;
     state.mode = button.dataset.videoMode;
+    video.loop = !state.tour || state.mode !== 'all';
     updateSelection();
   }));
   retry.addEventListener('click', () => state.clip ? loadClip(state.clip) : loadManifest());
   video.addEventListener('seeking', () => { clearCanvas(); });
   video.addEventListener('seeked', () => { state.displayedTime = video.currentTime; draw(); });
   video.addEventListener('pause', () => {
-    if (state.tab === 'video' && state.ready && !state.failed && !state.playPending) state.playbackIntent = false;
+    if (!state.suspended && state.ready && !state.failed && !state.playPending) state.playbackIntent = false;
     state.displayedTime = video.currentTime;
     draw();
   });
-  video.addEventListener('ended', () => { state.displayedTime = video.currentTime; draw(); });
+  video.addEventListener('ended', () => {
+    if (state.tour && state.mode === 'all' && !reducedMotion.matches) {
+      state.playbackIntent = true;
+      changeScene(1, true);
+    } else {
+      state.displayedTime = video.currentTime;
+      draw();
+    }
+  });
   video.addEventListener('play', () => {
-    if (state.tab !== 'video') { video.pause(); return; }
     state.playbackIntent = true;
     startButton.hidden = true;
     if (state.ready && !state.failed) startFrames();
@@ -623,6 +613,13 @@
     });
   }
   if ('ResizeObserver' in window) new ResizeObserver(() => draw()).observe(stage);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      state.suspended = !entry.isIntersecting;
+      if (state.suspended) video.pause();
+      else if (state.playbackIntent && video.paused) requestPlayback();
+    }).observe(card);
+  }
   window.addEventListener('resize', () => draw());
   loadManifest();
 })();

@@ -2,7 +2,8 @@
 
 (() => {
   const field = document.querySelector('.gaze-field');
-  const viewer = document.querySelector('.hero-demo-panels');
+  const gallery = document.querySelector('#in-the-wild');
+  const viewer = document.querySelector('#video-demo');
   const page = document.querySelector('.page-gaze');
   const background = page?.getContext('2d');
   if (!field || !viewer || !background || !window.ResizeObserver) return;
@@ -245,9 +246,9 @@
     pageWidth = page.clientWidth;
     pageHeight = page.clientHeight;
     const bounds = viewer.getBoundingClientRect();
-    viewerTop = bounds.top + window.scrollY;
+    viewerTop = gallery.getBoundingClientRect().top + window.scrollY;
     fieldBottom = field.getBoundingClientRect().bottom + window.scrollY;
-    viewerHeight = bounds.height;
+    viewerHeight = bounds.bottom + window.scrollY - viewerTop;
     viewerMargin = bounds.left;
     const density = Math.min(window.devicePixelRatio, 1.5, Math.sqrt(2200000 / (pageWidth * pageHeight)));
     page.width = Math.round(pageWidth * density);
@@ -288,6 +289,7 @@
   const observer = new ResizeObserver(resize);
   observer.observe(page);
   observer.observe(field);
+  observer.observe(gallery);
   observer.observe(viewer);
   window.addEventListener('scroll', () => {
     if (!motion.matches || scrollFrame) return;
