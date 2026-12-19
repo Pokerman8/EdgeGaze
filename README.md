@@ -129,3 +129,9 @@ The ONNX graph outputs raw predictions. See [deployment and benchmarking](docs/d
 ## Acknowledgements
 
 EdgeGaze builds on EdgeCrafter and the DETR family. We thank the HGTTR reproduction and GazeHTA contributors for the gaze utilities and evaluation resources. See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and licensing.
+
+## License
+
+The original EdgeGaze source code is licensed under the [Apache License 2.0](LICENSE).
+Third-party components retain their own licenses. See [Third-party notices](THIRD_PARTY_NOTICES.md).
+The code license does not cover datasets, model weights, the manuscript, or demo media.
