@@ -8,6 +8,7 @@
   const player = find('.battle-player');
   const stage = find('.battle-stage');
   const source = find('#battle-source');
+  const thumbnails = find('.battle-clips');
   const views = list('.battle-stage canvas');
   const play = find('#battle-play');
   const timeline = find('#battle-time');
@@ -342,6 +343,10 @@
   }
 
   async function syncPlayback() {
+    if (visible && !document.hidden && clips.length && !request) {
+      loadScene(scene);
+      return;
+    }
     if (!playing || !visible || scrubbing || document.hidden || play.disabled) {
       source.pause();
       return;
@@ -365,6 +370,16 @@
     draw();
   }
 
+  // Keep the picker laid out while the gallery and demo load above it.
+  const posterObserver = new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    for (const image of thumbnails.querySelectorAll('img[data-src]')) {
+      image.src = image.dataset.src;
+      delete image.dataset.src;
+    }
+  }, { rootMargin: '300px 0px' });
+
   function choice(container, label, imagePath, action) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -373,7 +388,10 @@
     if (imagePath) {
       const image = new Image();
       image.alt = '';
-      image.src = asset(imagePath);
+      image.decoding = 'async';
+      image.fetchPriority = 'low';
+      if (container === thumbnails) image.dataset.src = asset(imagePath);
+      else image.src = asset(imagePath);
       button.append(image);
     } else button.textContent = label;
     button.addEventListener('click', action);
@@ -410,8 +428,7 @@
     player.dataset.kind = clip.kind;
     setPressed('.battle-clips button', 'scene', String(index));
     request?.abort();
-    request = new AbortController();
-    const { signal } = request;
+    request = null;
     source.pause();
     setSpeed(1);
     moment.disabled = true;
@@ -437,6 +454,11 @@
     retry.hidden = true;
     stage.setAttribute('aria-busy', 'true');
     find('.battle-people').replaceChildren();
+    // A selection or automatic advance can coincide with scrolling away.
+    // Remember the scene and wait for syncPlayback to resume it in view.
+    if (!visible || document.hidden) return;
+    request = new AbortController();
+    const { signal } = request;
     const load = async path => {
       const response = await fetch(asset(path), { signal });
       if (!response.ok) throw new Error(response.statusText);
@@ -484,16 +506,24 @@
     collection = value;
     setPressed('[data-collection]', 'collection', value);
     clips = library.filter(clip => (clip.kind === 'Mixkit') === (value === 'wild'));
-    const container = find('.battle-clips');
-    container.replaceChildren();
+    thumbnails.replaceChildren();
     clips.forEach((clip, index) => {
-      const button = choice(container, clip.title, clip.poster, () => {
+      const button = choice(thumbnails, clip.title, clip.poster, () => {
         setAuto(false);
+        if (scene === index && request && retry.hidden) {
+          if (frames) {
+            setSpeed(1);
+            source.currentTime = 0;
+          }
+          return;
+        }
         loadScene(index);
       });
       button.dataset.scene = index;
     });
-    if (visible || request) loadScene(0);
+    posterObserver.observe(thumbnails);
+    scene = 0;
+    if (visible || request) loadScene(scene);
   }
 
   document.addEventListener('demo-scenes', event => {
@@ -544,7 +574,6 @@
   });
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= .25;
-    if (visible && clips.length && !request) loadScene(0);
     syncPlayback();
   }, { threshold: [0, .25] }).observe(stage);
   document.addEventListener('visibilitychange', syncPlayback);

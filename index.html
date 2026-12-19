@@ -14,15 +14,15 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=video-only">
   <link rel="stylesheet" href="battle.css?v=compare-3">
-  <link rel="stylesheet" href="pipeline.css?v=showcase-2">
+  <link rel="stylesheet" href="pipeline.css?v=showcase-3">
   <link rel="stylesheet" href="frontier.css?v=2">
+  <script src="app.js?v=webp-1" defer></script>
+  <script src="gallery.js?v=2" defer></script>
   <script src="pipeline.js?v=showcase-2" defer></script>
-  <script src="app.js?v=video-only" defer></script>
-  <script src="battle.js?v=compare-3" defer></script>
+  <script src="battle.js?v=compare-4" defer></script>
   <script src="frontier.js?v=2" defer></script>
-  <script src="gallery.js?v=1" defer></script>
   <script src="gaze-field.js?v=7" defer></script>
-  <script src="video-demo.js?v=video-only" defer></script>
+  <script src="video-demo.js?v=on-demand-1" defer></script>
 </head>
 <body>
   <canvas class="page-gaze" aria-hidden="true"></canvas>
@@ -89,7 +89,7 @@
               <path d="M6 4h4v16H6zm8 0h4v16h-4z"/>
             </svg>
           </button>
-          <a id="gallery-zoom" class="icon-button" href="assets/cross-datasets.png" data-lightbox="assets/cross-datasets.png" data-caption="Cross-dataset predictions" aria-label="Open complete figure" title="Open paper figure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a>
+          <a id="gallery-zoom" class="icon-button" href="assets/cross-datasets.png" data-lightbox="assets/cross-datasets.webp" data-caption="Cross-dataset predictions" aria-label="Open complete figure" title="Open paper figure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a>
         </div>
       </div>
       <div class="gallery-wall">
@@ -500,7 +500,7 @@
               </defs>
 
               <g data-at="0">
-                <image href="assets/method/scene.jpg" x="12" y="65" width="192" height="108" clip-path="url(#pipe-input-clip)"/>
+                <foreignObject x="12" y="65" width="192" height="108" clip-path="url(#pipe-input-clip)"><img loading="lazy" decoding="async" src="assets/method/scene.jpg" alt=""></foreignObject>
                 <text x="108" y="197">3 × 640 × 640</text>
                 <text class="pipe-name" x="108" y="226">Input</text>
               </g>
@@ -583,15 +583,15 @@
               <rect class="pipe-priors pipe-dashed" x="24" y="346" width="762" height="180" rx="9" data-at="9.62"/>
               <g data-at="9.79">
                 <text class="pipe-name" x="154" y="371">Saliency</text>
-                <image href="assets/method/saliency.png" x="36" y="380" width="238" height="134"/>
+                <foreignObject x="36" y="380" width="238" height="134"><img loading="lazy" decoding="async" src="assets/method/saliency.webp" alt=""></foreignObject>
               </g>
               <g data-at="10.08">
                 <text class="pipe-name" x="405" y="371">Object regions</text>
-                <image href="assets/method/objects.png" x="286" y="380" width="238" height="134"/>
+                <foreignObject x="286" y="380" width="238" height="134"><img loading="lazy" decoding="async" src="assets/method/objects.webp" alt=""></foreignObject>
               </g>
               <g data-at="10.37">
                 <text class="pipe-name" x="655" y="371">Head regions</text>
-                <image href="assets/method/heads.png" x="536" y="380" width="238" height="134"/>
+                <foreignObject x="536" y="380" width="238" height="134"><img loading="lazy" decoding="async" src="assets/method/heads.webp" alt=""></foreignObject>
               </g>
               <path class="pipe-link pipe-scene" data-at="10.73" d="M786 436H810"/>
               <g class="pipe-green" data-at="10.9">
@@ -610,7 +610,7 @@
               <g data-at="13.48">
                 <rect class="pipe-targets pipe-dashed" x="868" y="346" width="383" height="180" rx="9"/>
                 <text class="pipe-name" x="1060" y="371">Gaze &amp; in/out targets</text>
-                <image href="assets/method/target.png" x="887" y="377" width="213" height="119.8125"/>
+                <foreignObject x="887" y="377" width="213" height="119.8125"><img loading="lazy" decoding="async" src="assets/method/target.webp" alt=""></foreignObject>
                 <text x="995" y="518">In · Gaussian</text>
                 <g class="pipe-purple">
                   <rect x="1124" y="379" width="114" height="98" rx="8" class="pipe-tile"/>
@@ -634,30 +634,30 @@
                 <text class="pipe-name" x="1414" y="161">Gaze heatmaps</text>
               </g>
               <g data-at="15">
-                <image href="assets/method/head-1.png" x="1290" y="42" width="74" height="75"/>
-                <image href="assets/method/heatmap-1.png" x="1290" y="169" width="74" height="74"/>
+                <foreignObject x="1290" y="42" width="74" height="75"><img loading="lazy" decoding="async" src="assets/method/head-1.webp" alt=""></foreignObject>
+                <foreignObject x="1290" y="169" width="74" height="74"><img loading="lazy" decoding="async" src="assets/method/heatmap-1.webp" alt=""></foreignObject>
                 <rect class="pipe-box" x="1290" y="169" width="74" height="74" stroke="#2084c3"/>
               </g>
               <g data-at="15.31">
                 <svg x="1377" y="42" width="74" height="75" viewBox="0 0 146 159" preserveAspectRatio="xMidYMid slice" overflow="hidden">
-                  <image href="assets/method/head-2.png" width="280" height="200"/>
+                  <foreignObject width="280" height="200"><img loading="lazy" decoding="async" src="assets/method/head-2.webp" alt=""></foreignObject>
                 </svg>
-                <image href="assets/method/heatmap-2.png" x="1377" y="169" width="74" height="74"/>
+                <foreignObject x="1377" y="169" width="74" height="74"><img loading="lazy" decoding="async" src="assets/method/heatmap-2.webp" alt=""></foreignObject>
                 <rect class="pipe-box" x="1377" y="169" width="74" height="74" stroke="#e2a306"/>
               </g>
               <g data-at="15.62">
                 <svg x="1464" y="42" width="74" height="75" viewBox="0 0 229 238" preserveAspectRatio="xMidYMid slice" overflow="hidden">
-                  <image href="assets/method/head-3.png" width="282" height="629"/>
+                  <foreignObject width="282" height="629"><img loading="lazy" decoding="async" src="assets/method/head-3.webp" alt=""></foreignObject>
                 </svg>
-                <image href="assets/method/heatmap-3.png" x="1464" y="169" width="74" height="74"/>
+                <foreignObject x="1464" y="169" width="74" height="74"><img loading="lazy" decoding="async" src="assets/method/heatmap-3.webp" alt=""></foreignObject>
                 <rect class="pipe-box" x="1464" y="169" width="74" height="74" stroke="#16a77b"/>
               </g>
               <path data-at="15.91" fill="#b4b4d6" d="M1384 256h60v12h26l-56 15 -56 -15h26Z"/>
               <g data-at="16.1">
                 <text class="pipe-name" x="1414" y="311">Output</text>
                 <g clip-path="url(#pipe-output-clip)">
-                  <image href="assets/method/scene.jpg" x="1280" y="322" width="268" height="151"/>
-                  <image href="assets/method/prediction.png" x="1280" y="322" width="268" height="151" clip-path="url(#pipe-predictions)"/>
+                  <foreignObject x="1280" y="322" width="268" height="151"><img loading="lazy" decoding="async" src="assets/method/scene.jpg" alt=""></foreignObject>
+                  <foreignObject x="1280" y="322" width="268" height="151" clip-path="url(#pipe-predictions)"><img loading="lazy" decoding="async" src="assets/method/prediction.webp" alt=""></foreignObject>
                   <path class="pipe-scan" d="M1280 322v151" stroke="#c1f67d" stroke-width="2.5" visibility="hidden"/>
                 </g>
               </g>
@@ -683,7 +683,7 @@
     <section class="section shell results-section" id="results" aria-labelledby="results-title">
       <div class="section-heading">
         <h2 id="results-title">Results</h2>
-        <a class="icon-button" href="assets/teaser.png" data-lightbox="assets/teaser.png" aria-label="Open paper figure" data-caption="Accuracy and inference cost"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a>
+        <a class="icon-button" href="assets/teaser.png" data-lightbox="assets/teaser.webp" aria-label="Open paper figure" data-caption="Accuracy and inference cost"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a>
       </div>
       <div id="frontier">
         <div class="frontier-toolbar">

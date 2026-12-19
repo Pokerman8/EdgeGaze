@@ -45,7 +45,7 @@
     const track = document.createElement('div');
     track.className = 'gallery-track';
     lane.append(track);
-    const row = { lane, speed, offset: 0, hovered: false, dragging: false, items: [] };
+    const row = { lane, speed, nearby: false, offset: 0, hovered: false, dragging: false, items: [] };
     let startX = 0;
     let previousX = 0;
     let moved = false;
@@ -126,7 +126,7 @@
       gap = parseFloat(getComputedStyle(track).columnGap);
       span = first = 0;
       row.offset = size * [.36, .92, .14][index];
-      if (visible) row.move(0);
+      if (row.nearby) row.move(0);
     };
     lane.addEventListener('pointerenter', event => { row.hovered = event.pointerType === 'mouse'; });
     lane.addEventListener('pointerleave', event => {
@@ -180,7 +180,7 @@
     const seconds = Math.min(.08, (now - lastTime) / 1000);
     lastTime = now;
     for (const row of rows) {
-      if (row.hovered || row.dragging || row.lane.matches(':has(:focus-visible)')) continue;
+      if (!row.nearby || row.hovered || row.dragging || row.lane.matches(':has(:focus-visible)')) continue;
       row.move(seconds * row.speed);
     }
     animation = requestAnimationFrame(tick);
@@ -202,7 +202,8 @@
     const groups = rows.map((row, index) => items.filter((_, itemIndex) => itemIndex % rows.length === index));
     selection = groups.flat();
     rows.forEach((row, index) => row.reset(groups[index]));
-    zoom.href = zoom.dataset.lightbox = key === 'wild' ? 'assets/qualitative.png' : 'assets/cross-datasets.png';
+    zoom.href = key === 'wild' ? 'assets/qualitative.png' : 'assets/cross-datasets.png';
+    zoom.dataset.lightbox = zoom.href.replace(/\.png$/, '.webp');
     zoom.dataset.caption = key === 'wild' ? 'Sports model comparison' : 'Cross-dataset predictions';
     setPressed('[data-gallery]', 'gallery', key);
   }
@@ -218,10 +219,16 @@
   document.addEventListener('visibilitychange', sync);
   filter('all');
   new ResizeObserver(() => rows.forEach(row => row.reset(row.items))).observe(gallery);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    if (visible) rows.forEach(row => row.move(0));
+  // Fill each strip just before it scrolls into view, including in reduced motion.
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const row = rows.find(item => item.lane === entry.target);
+      row.nearby = entry.isIntersecting;
+      if (row.nearby) row.move(0);
+    }
+    visible = rows.some(row => row.nearby);
     sync();
-  }, { rootMargin: '160px' }).observe(gallery);
+  }, { rootMargin: '72px 0px' });
+  rows.forEach(row => observer.observe(row.lane));
   sync();
 })();

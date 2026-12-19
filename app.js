@@ -56,6 +56,7 @@ document.querySelectorAll('[data-lightbox]').forEach(trigger => trigger.addEvent
   event.preventDefault();
   const image = new Image();
   image.id = 'dialog-image';
+  image.addEventListener('error', () => { image.src = trigger.href; }, { once: true });
   image.src = trigger.dataset.lightbox;
   image.alt = trigger.dataset.caption;
   openFigure(image);

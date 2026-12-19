@@ -26,7 +26,7 @@
     clips: [], clip: null, data: null, people: new Map(), selected: null,
     mode: 'all', tour: false, suspended: false, generation: 0, controller: null, frameCallback: null,
     animation: null, displayedTime: 0, ready: false, failed: false, size: null,
-    cleanupMedia: null, playbackIntent: !reducedMotion.matches, playPending: false, playRequest: 0
+    playbackIntent: !reducedMotion.matches, playPending: false, playRequest: 0
   };
 
   // Playback is controlled here rather than by a native autoplay attribute so
@@ -419,9 +419,8 @@
     const generation = ++state.generation;
     state.controller?.abort();
     state.controller = new AbortController();
+    const { signal } = state.controller;
     stopFrames();
-    state.cleanupMedia?.();
-    state.cleanupMedia = null;
     state.ready = false;
     state.playPending = false;
     startButton.hidden = true;
@@ -429,7 +428,6 @@
     state.clip = clip;
     state.data = null;
     state.people.clear();
-    state.ready = false;
     state.failed = false;
     state.displayedTime = 0;
     state.selected = null;
@@ -453,56 +451,60 @@
     setStatus('Loading people…');
     try {
       if (clip.poster) video.poster = assetURL(clip.poster);
-      const data = validateData(await fetchJSON(assetURL(clip.data), state.controller.signal));
-      if (generation !== state.generation) return;
+      // Start the MP4 and tracking data together, then reveal a synchronized frame.
+      const source = assetURL(clip.video);
+      const decoded = new Promise((resolve, reject) => {
+        video.addEventListener('loadeddata', resolve, { once: true, signal });
+        video.addEventListener('error', reject, { once: true, signal });
+        signal.addEventListener('abort', reject, { once: true });
+        video.preload = 'auto';
+        video.src = source;
+      });
+      const [data] = await Promise.all([fetchJSON(assetURL(clip.data), signal).then(validateData), decoded]);
+      if (generation !== state.generation || signal.aborted) return;
       state.data = data;
       state.people = new Map(data.people.slice(0, 5).map((person, index) => [person.id, { ...person, label: person.label || `Person ${index + 1}` }]));
       state.selected = state.people.keys().next().value;
       // CSS owns the fixed viewport. Source dimensions only affect the contain
       // transform in resizeCanvas, never the page geometry when a clip changes.
       renderPeople();
+      video.addEventListener('error', () => {
+        if (video.error) fail('This video could not be played. Try again or choose another scene.');
+      }, { once: true, signal });
+      state.ready = true;
+      // A retained poster can conceal paused seeks in some browsers.
+      video.removeAttribute('poster');
+      state.displayedTime = video.currentTime;
+      card.setAttribute('aria-busy', 'false');
+      message.hidden = true;
+      modeButtons.forEach(button => { button.disabled = false; });
       updateSelection();
-      const expectedSource = assetURL(clip.video);
-      const current = () => generation === state.generation && video.getAttribute('src') === expectedSource;
-      const onReady = () => {
-        if (!current() || video.readyState < 2 || state.failed) return;
-        state.ready = true;
-        // A decoded frame is available. Retaining a poster can leave the cover
-        // visible after a paused seek, even when currentTime has advanced.
-        video.removeAttribute('poster');
-        state.displayedTime = video.currentTime;
-        card.setAttribute('aria-busy', 'false');
-        message.hidden = true;
-        modeButtons.forEach(button => { button.disabled = false; });
-        updateSelection();
-        startFrames();
-        if (state.playbackIntent) requestPlayback();
-        else startButton.hidden = false;
-      };
-      const onError = () => {
-        if (!current() || !video.error) return;
-        fail('This video could not be played. Try again or choose another scene.');
-      };
-      video.addEventListener('loadeddata', onReady);
-      video.addEventListener('error', onError);
-      state.cleanupMedia = () => {
-        video.removeEventListener('loadeddata', onReady);
-        video.removeEventListener('error', onError);
-      };
-      video.src = expectedSource;
-      // Decode the first frame so the paused view also has a matching overlay.
-      video.preload = 'auto';
-      video.load();
+      startFrames();
+      if (state.playbackIntent) requestPlayback();
+      else startButton.hidden = false;
       if (clip.overlay) {
         download.href = assetURL(clip.overlay);
         download.setAttribute('download', `${clip.id}-edgegaze.mp4`);
         download.hidden = false;
       }
-    } catch (error) {
-      if (generation !== state.generation || error.name === 'AbortError') return;
+    } catch {
+      if (generation !== state.generation || signal.aborted) return;
+      state.controller.abort();
+      video.removeAttribute('src');
+      video.load();
       fail(location.protocol === 'file:' ? 'Open this page through a web server to load the video demo.' : 'This scene could not be loaded. Try again or choose another scene.');
     }
   }
+
+  // The reel clips overflow horizontally. Only request posters that can be seen.
+  const posters = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      posters.unobserve(target);
+      target.src = target.dataset.src;
+      delete target.dataset.src;
+    }
+  }, { rootMargin: '160px 0px' }) : null;
 
   async function loadManifest() {
     loading('Loading video scenes…');
@@ -528,7 +530,12 @@
         if (clip.poster) {
           const thumbnail = new Image();
           thumbnail.alt = '';
-          thumbnail.src = assetURL(clip.poster);
+          thumbnail.decoding = 'async';
+          thumbnail.fetchPriority = 'low';
+          if (posters) {
+            thumbnail.dataset.src = assetURL(clip.poster);
+            posters.observe(thumbnail);
+          } else thumbnail.src = assetURL(clip.poster);
           thumbnail.addEventListener('error', () => { button.textContent = clip.short_title || clip.title; });
           button.append(thumbnail);
         } else button.textContent = clip.short_title || clip.title;
@@ -537,7 +544,17 @@
         button.addEventListener('click', () => chooseScene(clip));
         clipPicker.append(button);
       }
-      chooseScene(state.clips[0], state.clips.length > 5 && !reducedMotion.matches);
+      const start = () => {
+        if (!state.clip) chooseScene(state.clips[0], state.clips.length > 5 && !reducedMotion.matches);
+      };
+      if ('IntersectionObserver' in window) {
+        const nearby = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          nearby.disconnect();
+          start();
+        }, { rootMargin: '160px 0px' });
+        nearby.observe(section);
+      } else start();
     } catch (_error) {
       fail(location.protocol === 'file:' ? 'Open this page through a web server to load the video demo.' : 'Video scenes could not be loaded. Please try again.');
     }
