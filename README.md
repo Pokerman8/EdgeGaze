@@ -58,9 +58,11 @@ All three models use 640 × 640 inputs. Choose a configuration that matches your
 
 | Model | Parameters | GFLOPs | CLI argument | Configuration |
 | :--- | ---: | ---: | :--- | :--- |
-| EdgeGaze-N | **8.5 M** | **11** | `--model edgegaze_n` | [YAML](configs/models/edgegaze_n.yaml) |
-| EdgeGaze-S | 16.2 M | 25 | `--model edgegaze_s` | [YAML](configs/models/edgegaze_s.yaml) |
-| EdgeGaze-M | 26.7 M | 51 | `--model edgegaze_m` | [YAML](configs/models/edgegaze_m.yaml) |
+| EdgeGaze-N | **8.5 M** | **26.7** | `--model edgegaze_n` | [YAML](configs/models/edgegaze_n.yaml) |
+| EdgeGaze-S | 16.2 M | 48.3 | `--model edgegaze_s` | [YAML](configs/models/edgegaze_s.yaml) |
+| EdgeGaze-M | 26.6 M | 81.8 | `--model edgegaze_m` | [YAML](configs/models/edgegaze_m.yaml) |
+
+We report parameters and GFLOPs after `deploy()` for one image and 20 queries. The corrected GFLOPs include the ViT attention matrix products missing from earlier estimates. Run `python profile_flops.py` to [reproduce the counts](docs/deployment.md#model-complexity) without a checkpoint.
 
 The default budget is **20 queries**. For crowded scenes, try 30, 40 or 50 with the same weights. Each query can represent at most one person. Increasing the budget changes the decoder workload, not the image resolution.
 
