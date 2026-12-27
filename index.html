@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="battle.css?v=compare-3">
   <link rel="stylesheet" href="pipeline.css?v=showcase-3">
   <link rel="stylesheet" href="frontier.css?v=2">
-  <script src="app.js?v=webp-1" defer></script>
+  <script src="app.js?v=flops-1" defer></script>
   <script src="gallery.js?v=2" defer></script>
   <script src="pipeline.js?v=showcase-2" defer></script>
   <script src="battle.js?v=compare-4" defer></script>
@@ -683,7 +683,7 @@
     <section class="section shell results-section" id="results" aria-labelledby="results-title">
       <div class="section-heading">
         <h2 id="results-title">Results</h2>
-        <a class="icon-button" href="assets/teaser.png" data-lightbox="assets/teaser.webp" aria-label="Open paper figure" data-caption="Accuracy and inference cost"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a>
+        <a class="icon-button" href="assets/teaser.png" data-lightbox="assets/teaser.webp" aria-label="Open original manuscript figure" aria-describedby="compute-note" data-caption="Accuracy and inference cost with earlier EdgeGaze estimates"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a>
       </div>
       <div id="frontier">
         <div class="frontier-toolbar">
@@ -696,6 +696,7 @@
             <button type="button" data-score="auc" class="is-active" aria-pressed="true">AUC ↑</button>
             <button type="button" data-score="dist" aria-pressed="false">Avg. L2 ↓</button>
           </div>
+          <p id="compute-note">The interactive chart uses <a href="https://github.com/Pokerman8/EdgeGaze/blob/main/docs/deployment.md#model-complexity"><u>corrected EdgeGaze counts</u></a> that include attention. The manuscript figure shows the earlier estimates.</p>
         </div>
         <div class="frontier-plot">
           <svg role="group" aria-label="Accuracy and inference costs. The upper left is better." aria-describedby="frontier-details"></svg>
@@ -718,13 +719,14 @@
           <p>Move toward the upper left for better accuracy at lower cost. The line connects models that no other plotted model matches or beats on both axes while improving at least one. Bubble area represents total parameters.</p>
           <p>Hover or tap a label to compare. Select an EdgeGaze variant or a baseline to keep it as your reference. Press Escape or tap the background to dismiss.</p>
           <p>Scores are reported under the paper’s respective evaluation protocols. Only models with both measurements are shown. Sharingan has no reported VideoAttentionTarget AUC.</p>
-          <p>Costs use the same GazeFollow reference workload for both datasets. Latency is mean TensorRT FP16 engine time on an RTX 2080 Ti, batch 1. Two-stage methods include the head detector. Compute uses the paper’s formulas at 5.99 detected heads per image.</p>
+          <p>Costs use the same GazeFollow reference workload for both datasets. Latency is mean TensorRT FP16 engine time on an RTX 2080 Ti, batch 1. Two-stage methods include the head detector. Their GFLOP estimates use the paper’s formulas at 5.99 detected heads per image.</p>
+          <p>We profiled each EdgeGaze model after <code>deploy()</code> with one 640 × 640 image and 20 queries. PyTorch’s math backend lets the FLOP counter capture both matrix multiplications in attention.</p>
         </dialog>
       </div>
       <details class="benchmark-details">
       <summary>Full benchmarks</summary>
       <div class="table-heading"><h3>Benchmarks</h3><div class="segmented dataset-picker" role="group" aria-label="Select benchmark"><button type="button" data-dataset="gf" aria-pressed="true" class="is-active">GazeFollow</button><button type="button" data-dataset="vat" aria-pressed="false">VideoAttentionTarget</button></div></div>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark comparison table, scroll horizontally on small screens"><table id="benchmark-table"><caption class="sr-only">Selected end-to-end methods on GazeFollow, as reported in the manuscript.</caption><thead><tr><th scope="col">Method</th><th scope="col">Params (M)</th><th scope="col">AUC ↑</th><th scope="col">Avg. Dist. ↓</th><th scope="col">Min. Dist. ↓</th><th scope="col">mAP ↑</th></tr></thead><tbody><tr><th scope="row">HGTTR</th><td>43.0</td><td>0.917</td><td>0.133</td><td>0.069</td><td>0.547</td></tr><tr><th scope="row">Tonini et al.</th><td>54.0</td><td>0.922</td><td>0.072</td><td>0.033</td><td>0.573</td></tr><tr><th scope="row">GazeHTA</th><td>862.4</td><td>0.929</td><td>0.063</td><td><strong>0.025</strong></td><td>0.626</td></tr><tr class="ours-row"><th scope="row">EdgeGaze <span>N</span></th><td>8.5</td><td>0.955</td><td>0.065</td><td>0.033</td><td>0.721</td></tr><tr class="ours-row"><th scope="row">EdgeGaze <span>S</span></th><td>16.2</td><td>0.959</td><td>0.059</td><td>0.029</td><td>0.771</td></tr><tr class="ours-row selected-row"><th scope="row">EdgeGaze <span>M</span></th><td>26.7</td><td><strong>0.960</strong></td><td><strong>0.056</strong></td><td>0.027</td><td><strong>0.798</strong></td></tr></tbody></table></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark comparison table, scroll horizontally on small screens"><table id="benchmark-table"><caption class="sr-only">Selected end-to-end methods on GazeFollow.</caption><thead><tr><th scope="col">Method</th><th scope="col">Params (M)</th><th scope="col">AUC ↑</th><th scope="col">Avg. Dist. ↓</th><th scope="col">Min. Dist. ↓</th><th scope="col">mAP ↑</th></tr></thead><tbody><tr><th scope="row">HGTTR</th><td>43.0</td><td>0.917</td><td>0.133</td><td>0.069</td><td>0.547</td></tr><tr><th scope="row">Tonini et al.</th><td>54.0</td><td>0.922</td><td>0.072</td><td>0.033</td><td>0.573</td></tr><tr><th scope="row">GazeHTA</th><td>862.4</td><td>0.929</td><td>0.063</td><td><strong>0.025</strong></td><td>0.626</td></tr><tr class="ours-row"><th scope="row">EdgeGaze <span>N</span></th><td>8.5</td><td>0.955</td><td>0.065</td><td>0.033</td><td>0.721</td></tr><tr class="ours-row"><th scope="row">EdgeGaze <span>S</span></th><td>16.2</td><td>0.959</td><td>0.059</td><td>0.029</td><td>0.771</td></tr><tr class="ours-row selected-row"><th scope="row">EdgeGaze <span>M</span></th><td>26.6</td><td><strong>0.960</strong></td><td><strong>0.056</strong></td><td>0.027</td><td><strong>0.798</strong></td></tr></tbody></table></div>
       <div class="transfer-strip">
         <h3>Zero-shot</h3>
         <div class="transfer-score"><h4>GOO-Real</h4><strong>0.947 <span>AUC</span></strong><strong>0.085 <span>L2</span></strong></div>
@@ -737,7 +739,7 @@
       <h2 id="abstract-title">Abstract</h2>
       <p>Gaze target detection on edge devices requires accurately identifying where each person in a scene is looking under tight memory and latency budgets. Existing two-stage approaches rely on a separate head detector and repeated per-person gaze estimation, while recent end-to-end models can grow to hundreds of millions of parameters. We address these limitations with EdgeGaze, a compact end-to-end model built on EdgeCrafter that detects all people and predicts their gaze targets in a single forward pass, with computation nearly independent of the number of people.</p>
       <p>To enrich this compact model with scene context without adding inference overhead, we use Scene Prior Guidance to learn a Prior-Guided Scene Representation (PGSR) from saliency, object, and head maps during training, while requiring only the input image at inference. For a unified treatment of gaze targets inside and outside the image, we formulate gaze prediction as a Unified Gaze Distribution (UGD), a single distribution over in-frame gaze locations and the out-of-frame outcome.</p>
-      <p>EdgeGaze achieves state-of-the-art performance on GazeFollow and VideoAttentionTarget, with strong zero-shot transfer to GOO-Real and ChildPlay. On GazeFollow, our 26.7M model achieves 0.960 AUC and 0.798 mAP at 4.9 ms per image, compared with 0.929 AUC and 0.626 mAP for GazeHTA, while using over 30× fewer parameters (26.7M vs. 862M). Our smallest variant has only 8.5M parameters and runs at 3.1 ms. These results show that multi-person gaze target detection can be accurate, compact, and fast, making it practical for edge deployment.</p>
+      <p>EdgeGaze achieves state-of-the-art performance on GazeFollow and VideoAttentionTarget, with strong zero-shot transfer to GOO-Real and ChildPlay. On GazeFollow, our 26.6M model achieves 0.960 AUC and 0.798 mAP at 4.9 ms per image, compared with 0.929 AUC and 0.626 mAP for GazeHTA, while using over 30× fewer parameters (26.6M vs. 862M). Our smallest variant has only 8.5M parameters and runs at 3.1 ms. These results show that multi-person gaze target detection can be accurate, compact, and fast, making it practical for edge deployment.</p>
     </section>
 
     <section class="shell citation-section" id="resources" aria-labelledby="citation-title">

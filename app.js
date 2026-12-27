@@ -1,14 +1,15 @@
 'use strict';
 
 // Accuracy: ICLR 2027/tables/main_results.tex.
-// Cost: ICLR 2027/tables/efficiency.tex (Tonini has 53.8M measured params).
+// Baseline costs and latency: ICLR 2027/tables/efficiency.tex (Tonini has 53.8M measured params).
+// EdgeGaze parameters and GFLOPs: deployed models with math SDPA (docs/deployment.md).
 const models = [
   { name: 'HGTTR', params: 43.0, latency: 5.5, orin: 12.8, color: '#6ddcf6', flops: 201.6, tableParams: 43.0, gf: [.917, .133, .069, .547], vat: [.893, .137, .821, .514] },
   { name: 'Tonini et al.', params: 53.8, latency: 5.4, orin: 11.1, color: '#84aaff', flops: 163.2, tableParams: 54.0, gf: [.922, .072, .033, .573], vat: [.923, .102, .944, .607] },
   { name: 'GazeHTA', params: 862.4, latency: 43.0, orin: 111.7, color: '#ffad73', flops: 1902.5, tableParams: 862.4, gf: [.929, .063, .025, .626], vat: [.957, .064, 1, .772] },
-  { name: 'EdgeGaze N', variant: 'N', params: 8.5, latency: 3.1, orin: 5.2, color: '#67f4b6', flops: 10.9, tableParams: 8.5, gf: [.955, .065, .033, .721], vat: [.966, .075, .999, .804] },
-  { name: 'EdgeGaze S', variant: 'S', params: 16.2, latency: 4.0, orin: 7.5, color: '#9de88c', flops: 24.7, tableParams: 16.2, gf: [.959, .059, .029, .771], vat: [.978, .055, .999, .822] },
-  { name: 'EdgeGaze M', variant: 'M', params: 26.7, latency: 4.9, orin: 9.8, color: '#c0ff77', flops: 51.0, tableParams: 26.7, gf: [.960, .056, .027, .798], vat: [.977, .056, 1, .824] }
+  { name: 'EdgeGaze N', variant: 'N', params: 8.5, latency: 3.1, orin: 5.2, color: '#67f4b6', flops: 26.7, tableParams: 8.5, gf: [.955, .065, .033, .721], vat: [.966, .075, .999, .804] },
+  { name: 'EdgeGaze S', variant: 'S', params: 16.2, latency: 4.0, orin: 7.5, color: '#9de88c', flops: 48.3, tableParams: 16.2, gf: [.959, .059, .029, .771], vat: [.978, .055, .999, .822] },
+  { name: 'EdgeGaze M', variant: 'M', params: 26.6, latency: 4.9, orin: 9.8, color: '#c0ff77', flops: 81.8, tableParams: 26.6, gf: [.960, .056, .027, .798], vat: [.977, .056, 1, .824] }
 ];
 const averageHeads = 599 / 100;
 const benchmarkModels = [
@@ -34,7 +35,7 @@ function renderTable(dataset) {
   const best = headings.map((_, i) => (direction[i] === 1 ? Math.max : Math.min)(...models.map(model => model[dataset][i])));
   const rows = models.map(model => `<tr class="${model.variant ? 'ours-row' : ''} ${model.variant === 'M' ? 'selected-row' : ''}"><th scope="row">${model.variant ? `EdgeGaze <span>${model.variant}</span>` : model.name}</th><td>${model.tableParams.toFixed(1)}</td>${model[dataset].map((value, i) => `<td>${value === best[i] ? `<strong>${value.toFixed(3)}</strong>` : value.toFixed(3)}</td>`).join('')}</tr>`).join('');
   const datasetName = gf ? 'GazeFollow' : 'VideoAttentionTarget';
-  document.querySelector('#benchmark-table').innerHTML = `<caption class="sr-only">Selected end-to-end methods on ${datasetName}, as reported in the manuscript.</caption><thead><tr><th scope="col">Method</th><th scope="col">Params (M)</th>${headings.map(heading => `<th scope="col">${heading}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>`;
+  document.querySelector('#benchmark-table').innerHTML = `<caption class="sr-only">Selected end-to-end methods on ${datasetName}.</caption><thead><tr><th scope="col">Method</th><th scope="col">Params (M)</th>${headings.map(heading => `<th scope="col">${heading}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>`;
 }
 
 document.querySelectorAll('[data-dataset]').forEach(button => button.addEventListener('click', () => {
