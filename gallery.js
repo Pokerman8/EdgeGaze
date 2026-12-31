@@ -1,7 +1,11 @@
 'use strict';
 
 (() => {
-  const gallery = document.querySelector('.gallery-wall');
+  const gallery = document.querySelector('#in-the-wild');
+  const groups = [
+    { section: gallery.querySelector('#successful-cases'), failure: false, speeds: [44, -37] },
+    { section: gallery.querySelector('#failure-cases'), failure: true, speeds: [36] }
+  ];
   const cases = [...document.querySelector('#gallery-cases').content.querySelectorAll('img')];
   const motion = document.querySelector('#gallery-motion');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,86 +20,28 @@
   let animation;
   let lastTime;
 
-  // Keep the two outcomes paired on narrow screens and in the enlarged view.
-  const scenes = document.querySelector('.result-scenes');
-  const examples = [...document.querySelectorAll('.result-grid figure')];
-  function chooseScene(scene) {
-    setPressed('.result-scenes [data-scene]', 'scene', scene);
-    for (const example of examples) {
-      example.classList.toggle('other-scene', example.dataset.sceneId !== scene);
-    }
-  }
-  scenes.querySelectorAll('button').forEach(button => {
-    button.addEventListener('click', () => chooseScene(button.dataset.scene));
-  });
-  chooseScene(scenes.querySelector('.is-active').dataset.scene);
-  scenes.hidden = false;
-
-  function inspectResult(example) {
-    const pair = examples.filter(item => item.dataset.sceneId === example.dataset.sceneId);
-    const scene = scenes.querySelector(`[data-scene="${example.dataset.sceneId}"]`);
-    const image = new Image();
-    const detail = document.createElement('div');
-    detail.className = 'result-detail';
-    const caption = document.createElement('p');
-    caption.setAttribute('aria-live', 'polite');
-    const source = document.createElement('small');
-    const switches = document.createElement('div');
-    switches.className = 'segmented';
-    switches.setAttribute('role', 'group');
-    switches.setAttribute('aria-label', 'Compare predictions in this scene');
-    detail.append(switches, caption);
-
-    function display(item) {
-      const original = item.querySelector('img');
-      image.src = original.src;
-      image.alt = original.alt;
-      const error = item.querySelector('figcaption span').textContent;
-      source.textContent = [scene.dataset.source, scene.textContent, 'Frame ' + item.dataset.frame, error].join(' · ');
-      caption.replaceChildren(source, original.alt);
-      setPressed('.result-detail button', 'outcome', item.closest('section').id);
-    }
-    for (const item of pair) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.outcome = item.closest('section').id;
-      button.textContent = button.dataset.outcome === 'successful-cases' ? 'Success' : 'Failure';
-      button.addEventListener('click', () => display(item));
-      switches.append(button);
-    }
-    modal.addEventListener('keydown', changeOutcome);
-    function changeOutcome(event) {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      event.preventDefault();
-      const next = switches.querySelector('[aria-pressed="false"]');
-      next.click();
-      next.focus();
-    }
-    const content = document.createDocumentFragment();
-    content.append(image, detail);
-    modal.classList.add('result-viewer');
-    openFigure(content);
-    display(example);
-    modal.addEventListener('close', () => {
-      modal.removeEventListener('keydown', changeOutcome);
-      modal.classList.remove('result-viewer');
-    }, { once: true });
-  }
-  for (const example of examples) {
-    example.querySelector('a').addEventListener('click', event => {
-      if (!modal.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      inspectResult(example);
-    });
-  }
-
   function showCase(index) {
     current = wrap(index, selection.length);
     const image = selection[current].cloneNode();
-    image.alt += ` · ${current + 1} / ${selection.length}`;
+    const note = image.dataset.failure;
+    const caption = document.createElement('figcaption');
+    caption.setAttribute('aria-live', 'polite');
+    const label = document.createElement('strong');
+    label.textContent = note ? 'Failure case' : 'Successful case';
+    caption.append(label, ' · ' + image.alt + ' · ' + (current + 1) + ' / ' + selection.length);
+    if (note) {
+      const description = document.createElement('p');
+      description.textContent = note;
+      caption.append(description);
+    }
+    const figure = document.createElement('figure');
+    figure.style.setProperty('--image-width', image.getAttribute('width') + 'px');
+    figure.append(image, caption);
     modal.classList.add('case-viewer');
-    if (modal.open) modal.querySelector('.dialog-image-wrap').replaceChildren(image);
-    else openFigure(image);
+    modal.classList.toggle('failure-view', Boolean(note));
+    modal.classList.toggle('single-view', selection.length === 1);
+    if (modal.open) modal.querySelector('.dialog-image-wrap').replaceChildren(figure);
+    else openFigure(figure);
     sync();
   }
 
@@ -108,11 +54,11 @@
   });
   modal.addEventListener('close', () => {
     current = -1;
-    modal.classList.remove('case-viewer');
+    modal.classList.remove('case-viewer', 'failure-view', 'single-view');
     sync();
   });
 
-  function makeRow(speed, index) {
+  function makeRow(group, speed, index) {
     const lane = document.createElement('div');
     lane.className = 'gallery-row';
     const track = document.createElement('div');
@@ -144,20 +90,25 @@
       }
     }
 
+    const tileWidth = image => Math.round(size * image.getAttribute('width') / image.getAttribute('height'));
+
     function add(position, prepend) {
       const item = row.items[wrap(position, row.items.length)];
       const tile = document.createElement('button');
       tile.type = 'button';
-      tile.tabIndex = -1;
+      tile.tabIndex = row.fixed ? 0 : -1;
       tile.className = 'gallery-tile';
       const image = item.cloneNode();
       image.draggable = false;
       image.decoding = 'async';
-      image.alt += ` · ${selection.indexOf(item) + 1}`;
-      const width = Math.round(size * Number(image.getAttribute('width')) / Number(image.getAttribute('height')));
+      const positionInGroup = group.items.indexOf(item);
+      image.alt += ' · ' + (positionInGroup + 1);
+      const width = tileWidth(item);
       tile.style.width = width + 'px';
       tile.addEventListener('click', event => {
-        if (!moved || event.detail === 0) showCase(selection.indexOf(item));
+        if (moved && event.detail !== 0) return;
+        selection = group.items;
+        showCase(positionInGroup);
       });
       tile.append(image);
       if (prepend) track.prepend(tile);
@@ -168,6 +119,10 @@
 
     row.move = delta => {
       if (!size || !row.items.length) return;
+      if (row.fixed) {
+        if (!track.childElementCount) row.items.forEach((_, i) => add(i, false));
+        return;
+      }
       row.offset += delta;
       while (row.offset < size) row.offset += add(--first, true);
       while (span - row.offset < limit + size) add(first + track.childElementCount, false);
@@ -198,7 +153,13 @@
       limit = lane.clientWidth;
       gap = parseFloat(getComputedStyle(track).columnGap);
       span = first = 0;
-      row.offset = size * [.36, .92, .14][index];
+      moved = false;
+      row.tabStop = null;
+      // Small filtered sets fit in one row. Show each image only once.
+      row.fixed = items.reduce((total, item) => total + tileWidth(item) + gap, -gap) <= limit;
+      lane.classList.toggle('is-still', row.fixed);
+      track.style.transform = '';
+      row.offset = row.fixed ? 0 : size * [.36, .92, .14][index];
       if (row.nearby) row.move(0);
     };
     lane.addEventListener('pointerenter', event => { row.hovered = event.pointerType === 'mouse'; });
@@ -207,7 +168,7 @@
       if (!lane.hasPointerCapture(event.pointerId)) row.dragging = false;
     });
     lane.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || !event.isPrimary) return;
+      if (row.fixed || event.button !== 0 || !event.isPrimary) return;
       if (event.pointerType === 'mouse') event.preventDefault();
       startX = previousX = event.clientX;
       row.dragging = true;
@@ -226,12 +187,12 @@
     lane.addEventListener('pointercancel', release);
     lane.addEventListener('lostpointercapture', release);
     lane.addEventListener('wheel', event => {
-      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      if (row.fixed || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
       event.preventDefault();
       row.move(Math.max(-limit, Math.min(limit, event.deltaX)));
     }, { passive: false });
     lane.addEventListener('keydown', event => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if (row.fixed || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
       event.preventDefault();
       const tile = event.key === 'ArrowLeft' ? event.target.previousElementSibling : event.target.nextElementSibling;
       if (!tile) return;
@@ -253,7 +214,7 @@
     const seconds = Math.min(.08, (now - lastTime) / 1000);
     lastTime = now;
     for (const row of rows) {
-      if (!row.nearby || row.hovered || row.dragging || row.lane.matches(':has(:focus-visible)')) continue;
+      if (row.fixed || !row.nearby || row.hovered || row.dragging || row.lane.matches(':has(:focus-visible)')) continue;
       row.move(seconds * row.speed);
     }
     animation = requestAnimationFrame(tick);
@@ -272,9 +233,16 @@
   function filter(key) {
     const items = cases.filter(image => key === 'all' ||
       (key === 'wild' ? image.hasAttribute('data-sport') : image.dataset.set === key));
-    const groups = rows.map((row, index) => items.filter((_, itemIndex) => itemIndex % rows.length === index));
-    selection = groups.flat();
-    rows.forEach((row, index) => row.reset(groups[index]));
+    for (const group of groups) {
+      group.items = items.filter(image => image.hasAttribute('data-failure') === group.failure);
+      group.section.hidden = !group.items.length;
+      group.section.querySelector('.gallery-count').textContent = group.items.length;
+      group.rows.forEach((row, i) => {
+        row.reset(group.items.filter((_, index) => index % group.rows.length === i));
+      });
+    }
+    gallery.querySelector('#gallery-summary').textContent =
+      groups[0].items.length + ' successful cases and ' + groups[1].items.length + ' failure cases.';
     zoom.href = key === 'wild' ? 'assets/qualitative.png' : 'assets/cross-datasets.png';
     zoom.dataset.lightbox = zoom.href.replace(/\.png$/, '.webp');
     zoom.dataset.caption = key === 'wild' ? 'Sports model comparison' : 'Cross-dataset predictions';
@@ -282,8 +250,11 @@
   }
 
   if (!cases.length) return;
-  rows.push(...[44, -37, 49].map(makeRow));
-  gallery.replaceChildren(...rows.map(row => row.lane));
+  for (const group of groups) {
+    group.rows = group.speeds.map((speed, i) => makeRow(group, speed, rows.length + i));
+    group.section.querySelector('.gallery-wall').replaceChildren(...group.rows.map(row => row.lane));
+    rows.push(...group.rows);
+  }
   document.querySelectorAll('[data-gallery]').forEach(button => {
     button.addEventListener('click', () => filter(button.dataset.gallery));
   });
@@ -291,7 +262,8 @@
   reduced.addEventListener('change', () => { playing = !reduced.matches; sync(); });
   document.addEventListener('visibilitychange', sync);
   filter('all');
-  new ResizeObserver(() => rows.forEach(row => row.reset(row.items))).observe(gallery);
+  const resize = new ResizeObserver(() => rows.forEach(row => row.reset(row.items)));
+  groups.forEach(group => resize.observe(group.section.querySelector('.gallery-wall')));
   // Fill each strip just before it scrolls into view, including in reduced motion.
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {

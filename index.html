@@ -12,12 +12,12 @@
   <title>EdgeGaze: Efficient End-to-End Multi-Person Gaze Target Detection</title>
   <meta name="author" content="Jiping Jin, Xuanlong Yu, Longfei Liu, Wenqi Liang, Da Li, Chen-Bin Feng, Yanxin Zhang, Xi SHEN">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=visual-1">
+  <link rel="stylesheet" href="styles.css?v=gallery-groups-1">
   <link rel="stylesheet" href="battle.css?v=compare-3">
   <link rel="stylesheet" href="pipeline.css?v=showcase-3">
   <link rel="stylesheet" href="frontier.css?v=2">
   <script src="app.js?v=flops-1" defer></script>
-  <script src="gallery.js?v=visual-1" defer></script>
+  <script src="gallery.js?v=gallery-groups-1" defer></script>
   <script src="pipeline.js?v=showcase-2" defer></script>
   <script src="battle.js?v=compare-4" defer></script>
   <script src="frontier.js?v=2" defer></script>
@@ -73,84 +73,8 @@
     </section>
 
     <section class="showcase-section section" id="in-the-wild" aria-labelledby="showcase-title">
-      <div class="shell visual-results" id="visual-results">
-        <div class="visual-heading">
-          <h2 id="showcase-title">Visual results</h2>
-          <div class="result-key">
-            <span class="predicted">EdgeGaze-M</span>
-            <span class="annotated">Ground truth</span>
-            <span>Target error at 1280 × 720</span>
-          </div>
-          <a href="#gallery">Full gallery <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="result-scenes segmented" role="group" aria-label="Compare frames from the same scene" hidden>
-          <button type="button" data-scene="postgame" data-source="VAT" class="is-active" aria-pressed="true">Interview</button>
-          <button type="button" data-scene="blocks" data-source="ChildPlay" aria-pressed="false">Blocks</button>
-          <button type="button" data-scene="reading" data-source="ChildPlay" aria-pressed="false">Reading</button>
-        </div>
-
-        <!-- Each pair follows one person in the benchmark clips used by Compare.
-             Filenames use zero-based frame indices in assets/video-demo/case-{scene}/.
-             The dot is the raw comparison.json edgegaze point, the ring is tracks.json gaze.
-             The error is their Euclidean distance in source pixels, rounded for display.
-             Visible frame numbers start at 1, as in the Compare timeline. -->
-        <section id="successful-cases" class="result-group" aria-labelledby="success-title">
-          <h3 id="success-title">
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>
-            Successful cases
-          </h3>
-          <div class="result-grid">
-            <figure data-scene-id="postgame" data-person="3" data-frame="35">
-              <a href="assets/visual-results/postgame-34.webp" aria-haspopup="dialog">
-                <img src="assets/visual-results/postgame-34.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The interviewer’s predicted gaze lands near the player’s eye.">
-              </a>
-              <figcaption>Finds the player’s face <span>12 px</span></figcaption>
-            </figure>
-            <figure data-scene-id="blocks" data-person="1" data-frame="59">
-              <a href="assets/visual-results/blocks-58.webp" aria-haspopup="dialog">
-                <img src="assets/visual-results/blocks-58.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The boy’s predicted gaze lands on the red block in the woman’s hand.">
-              </a>
-              <figcaption>Locates the red block <span>5 px</span></figcaption>
-            </figure>
-            <figure data-scene-id="reading" data-person="1" data-frame="51">
-              <a href="assets/visual-results/reading-50.webp" aria-haspopup="dialog">
-                <img src="assets/visual-results/reading-50.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Both points fall on the paper in front of the man.">
-              </a>
-              <figcaption>Locates the man’s paper <span>3 px</span></figcaption>
-            </figure>
-          </div>
-        </section>
-
-        <section id="failure-cases" class="result-group" aria-labelledby="failure-title">
-          <h3 id="failure-title">
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 8.5 7 7m0-7-7 7"/></svg>
-            Failure cases
-          </h3>
-          <div class="result-grid">
-            <figure data-scene-id="postgame" data-person="3" data-frame="7">
-              <a href="assets/visual-results/postgame-6.webp" aria-haspopup="dialog">
-                <img src="assets/visual-results/postgame-6.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The prediction falls on the child’s face. The target is the player’s face.">
-              </a>
-              <figcaption>Points to the child’s face <span>278 px</span></figcaption>
-            </figure>
-            <figure data-scene-id="blocks" data-person="1" data-frame="45">
-              <a href="assets/visual-results/blocks-44.webp" aria-haspopup="dialog">
-                <img src="assets/visual-results/blocks-44.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The model points to the woman’s face. The target is the red block in her hand.">
-              </a>
-              <figcaption>Misses the red block <span>399 px</span></figcaption>
-            </figure>
-            <figure data-scene-id="reading" data-person="1" data-frame="85">
-              <a href="assets/visual-results/reading-84.webp" aria-haspopup="dialog">
-                <img src="assets/visual-results/reading-84.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The prediction falls near the man’s hand. The target is the child’s paper.">
-              </a>
-              <figcaption>Misses the child’s paper <span>231 px</span></figcaption>
-            </figure>
-          </div>
-        </section>
-      </div>
-
       <div class="shell section-heading" id="gallery">
-        <h3>Full gallery</h3>
+        <h2 id="showcase-title"><span id="visual-results">Gallery</span></h2>
         <div class="gallery-actions">
           <div class="gallery-picker segmented" role="group" aria-label="Filter predictions">
             <button type="button" data-gallery="all" aria-pressed="true" class="is-active">All</button>
@@ -168,10 +92,29 @@
           <a id="gallery-zoom" class="icon-button" href="assets/cross-datasets.png" data-lightbox="assets/cross-datasets.webp" data-caption="Cross-dataset predictions" aria-label="Open complete figure" title="Open paper figure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></a>
         </div>
       </div>
-      <div class="gallery-wall">
-        <noscript><img src="assets/cross-datasets.png" width="2220" height="1636" alt="EdgeGaze predictions across four datasets" loading="lazy"></noscript>
-      </div>
+      <section id="successful-cases" class="gallery-group" aria-labelledby="success-title" hidden>
+        <div class="shell gallery-heading">
+          <h3 id="success-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>
+            Successful cases <span class="gallery-count"></span>
+          </h3>
+        </div>
+        <div class="gallery-wall"></div>
+      </section>
+      <section id="failure-cases" class="gallery-group" aria-labelledby="failure-title" hidden>
+        <div class="shell gallery-heading">
+          <h3 id="failure-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 8.5 7 7m0-7-7 7"/></svg>
+            Failure cases <span class="gallery-count"></span>
+          </h3>
+          <p>Selected by visual inspection. Open an image to see the likely error.</p>
+        </div>
+        <div class="gallery-wall"></div>
+      </section>
+      <p class="sr-only" id="gallery-summary" role="status"></p>
+      <noscript><img src="assets/cross-datasets.png" width="2220" height="1636" alt="EdgeGaze predictions across four datasets" loading="lazy"></noscript>
       <template id="gallery-cases">
+        <!-- Successful cases -->
         <img src="assets/gallery/wild-1.webp" width="960" height="599" data-set="wild" data-sport alt="Sports">
         <img src="assets/gallery/cp-7.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/vat-89.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
@@ -194,18 +137,15 @@
         <img src="assets/gallery/cp-54.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/vat-43.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/goo-4.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/action-2.webp" width="960" height="506" data-set="action" data-sport alt="Sports">
         <img src="assets/gallery/gf-88.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/gf-3.webp" width="800" height="534" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/gf-13.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/gf-8.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/goo-83.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
         <img src="assets/gallery/gf-23.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-49.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/wild-9.webp" width="960" height="646" data-set="wild" data-sport alt="Sports">
         <img src="assets/gallery/gf-34.webp" width="640" height="440" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/cp-45.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/vat-44.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-56.webp" width="363" height="300" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/vat-23.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-54.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
@@ -227,14 +167,10 @@
         <img src="assets/gallery/gf-18.webp" width="640" height="424" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/vat-8.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/goo-3.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/gf-58.webp" width="479" height="640" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/cp-29.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/gf-33.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/vat-14.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/action-6.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
         <img src="assets/gallery/gf-40.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/gf-68.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-17.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/cp-85.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/gf-73.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/goo-15.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
@@ -244,7 +180,6 @@
         <img src="assets/gallery/cp-15.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/vat-24.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-2.webp" width="448" height="299" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/gf-5.webp" width="640" height="478" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/vat-28.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/cp-1.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/goo-22.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
@@ -252,13 +187,11 @@
         <img src="assets/gallery/gf-9.webp" width="392" height="300" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/vat-31.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-12.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/action-8.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
         <img src="assets/gallery/cp-5.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/gf-14.webp" width="640" height="426" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/vat-32.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-16.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/goo-23.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
-        <img src="assets/gallery/cp-13.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/gf-17.webp" width="640" height="480" data-set="gf" data-sport alt="GazeFollow">
         <img src="assets/gallery/vat-33.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-19.webp" width="375" height="500" data-set="gf" alt="GazeFollow">
@@ -273,44 +206,34 @@
         <img src="assets/gallery/cp-20.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/vat-42.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-29.webp" width="640" height="457" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/wild-7.webp" width="960" height="540" data-set="wild" data-sport alt="Sports">
         <img src="assets/gallery/action-3.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
         <img src="assets/gallery/gf-31.webp" width="500" height="375" data-set="gf" data-sport alt="GazeFollow">
         <img src="assets/gallery/vat-45.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/cp-21.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/gf-32.webp" width="640" height="480" data-set="gf" data-sport alt="GazeFollow">
-        <img src="assets/gallery/goo-41.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
         <img src="assets/gallery/gf-35.webp" width="612" height="612" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/vat-47.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-36.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/cp-26.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/gf-41.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-48.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-42.webp" width="750" height="500" data-set="gf" data-sport alt="GazeFollow">
         <img src="assets/gallery/wild-11.webp" width="960" height="676" data-set="wild" data-sport alt="Sports">
         <img src="assets/gallery/vat-50.webp" width="960" height="410" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-43.webp" width="489" height="640" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/cp-33.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/goo-47.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
         <img src="assets/gallery/gf-44.webp" width="640" height="390" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/vat-52.webp" width="960" height="410" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-46.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/cp-39.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/action-7.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
         <img src="assets/gallery/gf-48.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/vat-56.webp" width="852" height="480" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-50.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/wild-14.webp" width="960" height="637" data-set="wild" alt="In the wild">
         <img src="assets/gallery/gf-51.webp" width="640" height="425" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/goo-55.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
         <img src="assets/gallery/cp-43.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/vat-63.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
-        <img src="assets/gallery/gf-52.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/gf-53.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/vat-64.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/cp-49.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/gf-55.webp" width="640" height="501" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/gf-57.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/vat-67.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/goo-64.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
         <img src="assets/gallery/gf-59.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
@@ -335,13 +258,11 @@
         <img src="assets/gallery/gf-79.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
         <img src="assets/gallery/vat-79.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/cp-59.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/gf-80.webp" width="640" height="426" data-set="gf" data-sport alt="GazeFollow">
         <img src="assets/gallery/goo-78.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
         <img src="assets/gallery/vat-81.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-81.webp" width="400" height="500" data-set="gf" data-sport alt="GazeFollow">
         <img src="assets/gallery/gf-82.webp" width="640" height="426" data-set="gf" data-sport alt="GazeFollow">
         <img src="assets/gallery/cp-62.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
-        <img src="assets/gallery/wild-6.webp" width="960" height="640" data-set="wild" data-sport alt="Sports">
         <img src="assets/gallery/action-10.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
         <img src="assets/gallery/vat-83.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-83.webp" width="640" height="492" data-set="gf" alt="GazeFollow">
@@ -351,19 +272,16 @@
         <img src="assets/gallery/goo-91.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
         <img src="assets/gallery/gf-86.webp" width="640" height="426" data-set="gf" data-sport alt="GazeFollow">
         <img src="assets/gallery/gf-89.webp" width="640" height="480" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/vat-87.webp" width="640" height="360" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-90.webp" width="640" height="427" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/cp-70.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/gf-92.webp" width="960" height="725" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/wild-10.webp" width="960" height="640" data-set="wild" alt="In the wild">
-        <img src="assets/gallery/vat-90.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-94.webp" width="500" height="333" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/goo-93.webp" width="960" height="540" data-set="goo" alt="GOO-Real">
         <img src="assets/gallery/cp-76.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/gf-95.webp" width="426" height="640" data-set="gf" alt="GazeFollow">
         <img src="assets/gallery/vat-92.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-96.webp" width="500" height="375" data-set="gf" alt="GazeFollow">
-        <img src="assets/gallery/action-4.webp" width="960" height="540" data-set="action" data-sport alt="Sports">
         <img src="assets/gallery/vat-93.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-97.webp" width="640" height="427" data-set="gf" data-sport alt="GazeFollow">
         <img src="assets/gallery/cp-81.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
@@ -376,6 +294,32 @@
         <img src="assets/gallery/cp-89.webp" width="960" height="540" data-set="cp" alt="ChildPlay">
         <img src="assets/gallery/vat-98.webp" width="960" height="540" data-set="vat" alt="VideoAttentionTarget">
         <img src="assets/gallery/gf-74.webp" width="427" height="640" data-set="gf" alt="GazeFollow">
+        <!-- Failure cases. Each note describes one apparent miss in the original image. -->
+        <img src="assets/gallery/action-6.webp" width="960" height="540" data-set="action" data-sport data-failure="Two gaze lines end on the grass well below the airborne ball." alt="Sports">
+        <img src="assets/gallery/gf-43.webp" width="489" height="640" data-set="gf" data-failure="The man looks down toward his lap. The prediction lands on the banana beside his face." alt="GazeFollow">
+        <img src="assets/gallery/cp-13.webp" width="960" height="540" data-set="cp" data-failure="The girl’s predicted gaze lands on the man’s face. The annotated target is his raised hand." alt="ChildPlay">
+        <img src="assets/gallery/vat-87.webp" width="640" height="360" data-set="vat" data-failure="The man’s eyes are closed, but the model assigns a target on the woman’s face." alt="VideoAttentionTarget">
+        <img src="assets/gallery/wild-6.webp" width="960" height="640" data-set="wild" data-sport data-failure="The model predicts an off-screen target even though the incoming tennis ball is visible." alt="Sports">
+        <img src="assets/gallery/gf-80.webp" width="640" height="426" data-set="gf" data-sport data-failure="The batter appears to look left. The prediction follows the bat to the right." alt="GazeFollow">
+        <img src="assets/gallery/vat-17.webp" width="960" height="540" data-set="vat" data-failure="The player in the dark cap looks down. His predicted gaze points across to the interviewer." alt="VideoAttentionTarget">
+        <img src="assets/gallery/cp-21.webp" width="960" height="540" data-set="cp" data-failure="The seated child faces the camera. The blue line points sideways toward the other child." alt="ChildPlay">
+        <img src="assets/gallery/wild-7.webp" width="960" height="540" data-set="wild" data-sport data-failure="The blue gaze line stops at a teammate’s face, just short of the volleyball." alt="Sports">
+        <img src="assets/gallery/gf-46.webp" width="500" height="375" data-set="gf" data-failure="The woman’s eyes appear closed. The model still assigns a target on the flowers." alt="GazeFollow">
+        <img src="assets/gallery/action-8.webp" width="960" height="540" data-set="action" data-sport data-failure="The fan on the right looks up. Her predicted gaze crosses the frame to another fan’s face." alt="Sports">
+        <img src="assets/gallery/vat-44.webp" width="960" height="540" data-set="vat" data-failure="The woman in red faces forward. Her predicted gaze ends on the brick wall between her and the woman in blue." alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-5.webp" width="640" height="478" data-set="gf" data-failure="The pedestrian on the right looks down the street. The pink prediction ends on her own face." alt="GazeFollow">
+        <img src="assets/gallery/goo-41.webp" width="960" height="540" data-set="goo" data-failure="The shopper appears to look down. The predicted point sits on a higher shelf near eye level." alt="GOO-Real">
+        <img src="assets/gallery/cp-29.webp" width="960" height="540" data-set="cp" data-failure="Both children’s predicted targets fall in empty space on either side of the man’s head." alt="ChildPlay">
+        <img src="assets/gallery/gf-58.webp" width="479" height="640" data-set="gf" data-sport data-failure="The player in red faces forward. The predicted gaze points down at the ball." alt="GazeFollow">
+        <img src="assets/gallery/vat-48.webp" width="960" height="540" data-set="vat" data-failure="The man on the left faces away from the woman beside him. The model points back toward her." alt="VideoAttentionTarget">
+        <img src="assets/gallery/action-4.webp" width="960" height="540" data-set="action" data-sport data-failure="Both predictions meet on an empty patch of court above the basketball." alt="Sports">
+        <img src="assets/gallery/gf-52.webp" width="500" height="375" data-set="gf" data-failure="The musician appears to look to the right. The predicted target is next to his mouth." alt="GazeFollow">
+        <img src="assets/gallery/wild-14.webp" width="960" height="637" data-set="wild" data-failure="The woman on the left has her head lowered. The yellow line runs across the table to another face." alt="In the wild">
+        <img src="assets/gallery/vat-90.webp" width="960" height="540" data-set="vat" data-failure="The person in green looks down and to the right. The predicted gaze points left." alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-42.webp" width="750" height="500" data-set="gf" data-sport data-failure="The runner appears to look ahead. The prediction falls at her feet." alt="GazeFollow">
+        <img src="assets/gallery/action-2.webp" width="960" height="506" data-set="action" data-sport data-failure="The defender’s predicted gaze lands on the other player’s knee, well to the left of the ball." alt="Sports">
+        <img src="assets/gallery/vat-49.webp" width="960" height="540" data-set="vat" data-failure="The man in the center appears to look at the woman in front of him. The model predicts an off-screen target." alt="VideoAttentionTarget">
+        <img src="assets/gallery/gf-57.webp" width="500" height="333" data-set="gf" data-failure="The men appear to face forward. The model draws gaze lines between their faces." alt="GazeFollow">
       </template>
     </section>
 
