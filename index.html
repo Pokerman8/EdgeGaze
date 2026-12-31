@@ -12,12 +12,12 @@
   <title>EdgeGaze: Efficient End-to-End Multi-Person Gaze Target Detection</title>
   <meta name="author" content="Jiping Jin, Xuanlong Yu, Longfei Liu, Wenqi Liang, Da Li, Chen-Bin Feng, Yanxin Zhang, Xi SHEN">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=video-only">
+  <link rel="stylesheet" href="styles.css?v=visual-1">
   <link rel="stylesheet" href="battle.css?v=compare-3">
   <link rel="stylesheet" href="pipeline.css?v=showcase-3">
   <link rel="stylesheet" href="frontier.css?v=2">
   <script src="app.js?v=flops-1" defer></script>
-  <script src="gallery.js?v=2" defer></script>
+  <script src="gallery.js?v=visual-1" defer></script>
   <script src="pipeline.js?v=showcase-2" defer></script>
   <script src="battle.js?v=compare-4" defer></script>
   <script src="frontier.js?v=2" defer></script>
@@ -73,8 +73,84 @@
     </section>
 
     <section class="showcase-section section" id="in-the-wild" aria-labelledby="showcase-title">
-      <div class="shell section-heading">
-        <h2 id="showcase-title">Gallery</h2>
+      <div class="shell visual-results" id="visual-results">
+        <div class="visual-heading">
+          <h2 id="showcase-title">Visual results</h2>
+          <div class="result-key">
+            <span class="predicted">EdgeGaze-M</span>
+            <span class="annotated">Ground truth</span>
+            <span>Target error at 1280 × 720</span>
+          </div>
+          <a href="#gallery">Full gallery <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="result-scenes segmented" role="group" aria-label="Compare frames from the same scene" hidden>
+          <button type="button" data-scene="postgame" data-source="VAT" class="is-active" aria-pressed="true">Interview</button>
+          <button type="button" data-scene="blocks" data-source="ChildPlay" aria-pressed="false">Blocks</button>
+          <button type="button" data-scene="reading" data-source="ChildPlay" aria-pressed="false">Reading</button>
+        </div>
+
+        <!-- Each pair follows one person in the benchmark clips used by Compare.
+             Filenames use zero-based frame indices in assets/video-demo/case-{scene}/.
+             The dot is the raw comparison.json edgegaze point, the ring is tracks.json gaze.
+             The error is their Euclidean distance in source pixels, rounded for display.
+             Visible frame numbers start at 1, as in the Compare timeline. -->
+        <section id="successful-cases" class="result-group" aria-labelledby="success-title">
+          <h3 id="success-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>
+            Successful cases
+          </h3>
+          <div class="result-grid">
+            <figure data-scene-id="postgame" data-person="3" data-frame="35">
+              <a href="assets/visual-results/postgame-34.webp" aria-haspopup="dialog">
+                <img src="assets/visual-results/postgame-34.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The interviewer’s predicted gaze lands near the player’s eye.">
+              </a>
+              <figcaption>Finds the player’s face <span>12 px</span></figcaption>
+            </figure>
+            <figure data-scene-id="blocks" data-person="1" data-frame="59">
+              <a href="assets/visual-results/blocks-58.webp" aria-haspopup="dialog">
+                <img src="assets/visual-results/blocks-58.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The boy’s predicted gaze lands on the red block in the woman’s hand.">
+              </a>
+              <figcaption>Locates the red block <span>5 px</span></figcaption>
+            </figure>
+            <figure data-scene-id="reading" data-person="1" data-frame="51">
+              <a href="assets/visual-results/reading-50.webp" aria-haspopup="dialog">
+                <img src="assets/visual-results/reading-50.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Both points fall on the paper in front of the man.">
+              </a>
+              <figcaption>Locates the man’s paper <span>3 px</span></figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="failure-cases" class="result-group" aria-labelledby="failure-title">
+          <h3 id="failure-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 8.5 7 7m0-7-7 7"/></svg>
+            Failure cases
+          </h3>
+          <div class="result-grid">
+            <figure data-scene-id="postgame" data-person="3" data-frame="7">
+              <a href="assets/visual-results/postgame-6.webp" aria-haspopup="dialog">
+                <img src="assets/visual-results/postgame-6.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The prediction falls on the child’s face. The target is the player’s face.">
+              </a>
+              <figcaption>Points to the child’s face <span>278 px</span></figcaption>
+            </figure>
+            <figure data-scene-id="blocks" data-person="1" data-frame="45">
+              <a href="assets/visual-results/blocks-44.webp" aria-haspopup="dialog">
+                <img src="assets/visual-results/blocks-44.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The model points to the woman’s face. The target is the red block in her hand.">
+              </a>
+              <figcaption>Misses the red block <span>399 px</span></figcaption>
+            </figure>
+            <figure data-scene-id="reading" data-person="1" data-frame="85">
+              <a href="assets/visual-results/reading-84.webp" aria-haspopup="dialog">
+                <img src="assets/visual-results/reading-84.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The prediction falls near the man’s hand. The target is the child’s paper.">
+              </a>
+              <figcaption>Misses the child’s paper <span>231 px</span></figcaption>
+            </figure>
+          </div>
+        </section>
+      </div>
+
+      <div class="shell section-heading" id="gallery">
+        <h3>Full gallery</h3>
         <div class="gallery-actions">
           <div class="gallery-picker segmented" role="group" aria-label="Filter predictions">
             <button type="button" data-gallery="all" aria-pressed="true" class="is-active">All</button>

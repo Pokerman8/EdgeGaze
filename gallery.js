@@ -16,6 +16,79 @@
   let animation;
   let lastTime;
 
+  // Keep the two outcomes paired on narrow screens and in the enlarged view.
+  const scenes = document.querySelector('.result-scenes');
+  const examples = [...document.querySelectorAll('.result-grid figure')];
+  function chooseScene(scene) {
+    setPressed('.result-scenes [data-scene]', 'scene', scene);
+    for (const example of examples) {
+      example.classList.toggle('other-scene', example.dataset.sceneId !== scene);
+    }
+  }
+  scenes.querySelectorAll('button').forEach(button => {
+    button.addEventListener('click', () => chooseScene(button.dataset.scene));
+  });
+  chooseScene(scenes.querySelector('.is-active').dataset.scene);
+  scenes.hidden = false;
+
+  function inspectResult(example) {
+    const pair = examples.filter(item => item.dataset.sceneId === example.dataset.sceneId);
+    const scene = scenes.querySelector(`[data-scene="${example.dataset.sceneId}"]`);
+    const image = new Image();
+    const detail = document.createElement('div');
+    detail.className = 'result-detail';
+    const caption = document.createElement('p');
+    caption.setAttribute('aria-live', 'polite');
+    const source = document.createElement('small');
+    const switches = document.createElement('div');
+    switches.className = 'segmented';
+    switches.setAttribute('role', 'group');
+    switches.setAttribute('aria-label', 'Compare predictions in this scene');
+    detail.append(switches, caption);
+
+    function display(item) {
+      const original = item.querySelector('img');
+      image.src = original.src;
+      image.alt = original.alt;
+      const error = item.querySelector('figcaption span').textContent;
+      source.textContent = [scene.dataset.source, scene.textContent, 'Frame ' + item.dataset.frame, error].join(' · ');
+      caption.replaceChildren(source, original.alt);
+      setPressed('.result-detail button', 'outcome', item.closest('section').id);
+    }
+    for (const item of pair) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.outcome = item.closest('section').id;
+      button.textContent = button.dataset.outcome === 'successful-cases' ? 'Success' : 'Failure';
+      button.addEventListener('click', () => display(item));
+      switches.append(button);
+    }
+    modal.addEventListener('keydown', changeOutcome);
+    function changeOutcome(event) {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const next = switches.querySelector('[aria-pressed="false"]');
+      next.click();
+      next.focus();
+    }
+    const content = document.createDocumentFragment();
+    content.append(image, detail);
+    modal.classList.add('result-viewer');
+    openFigure(content);
+    display(example);
+    modal.addEventListener('close', () => {
+      modal.removeEventListener('keydown', changeOutcome);
+      modal.classList.remove('result-viewer');
+    }, { once: true });
+  }
+  for (const example of examples) {
+    example.querySelector('a').addEventListener('click', event => {
+      if (!modal.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      inspectResult(example);
+    });
+  }
+
   function showCase(index) {
     current = wrap(index, selection.length);
     const image = selection[current].cloneNode();
